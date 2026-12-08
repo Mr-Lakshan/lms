@@ -1,0 +1,174 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+class User extends Authenticatable
+{
+    use HasFactory, Notifiable;
+
+    protected $fillable = [
+        'organization_id',
+        'name',
+        'email',
+        'password',
+        'role',
+        'phone',
+        'avatar',
+        'is_active',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    // Relationships
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    public function quizAttempts()
+    {
+        return $this->hasMany(QuizAttempt::class);
+    }
+
+    public function enrollments()
+    {
+        return $this->hasMany(Enrollment::class);
+    }
+
+    public function enrolledCourses()
+    {
+        return $this->belongsToMany(Course::class, 'enrollments')
+            ->withPivot(['status', 'progress_percentage', 'enrolled_at', 'completed_at'])
+            ->withTimestamps();
+    }
+
+    public function lessonProgress()
+    {
+        return $this->hasMany(LessonProgress::class);
+    }
+
+    public function certificates()
+    {
+        return $this->hasMany(Certificate::class);
+    }
+
+    public function getAvatarUrlAttribute(): ?string
+    {
+        return $this->avatar ? \Illuminate\Support\Facades\Storage::url($this->avatar) : null;
+    }
+
+    public function getInitialsAttribute(): string
+    {
+        $parts = preg_split('/\s+/', trim((string) $this->name)) ?: [];
+        $initials = mb_substr($parts[0] ?? '', 0, 1) . mb_substr(count($parts) > 1 ? end($parts) : '', 0, 1);
+
+        return mb_strtoupper($initials ?: mb_substr((string) $this->name, 0, 2));
+    }
+
+    public function conversations()
+    {
+        return $this->belongsToMany(Conversation::class, 'conversation_participants')
+            ->withPivot('last_read_at', 'last_read_message_id')
+            ->withTimestamps();
+    }
+
+    public function assignmentSubmissions()
+    {
+        return $this->hasMany(AssignmentSubmission::class);
+    }
+
+    /** Quiz attempts + assignment submissions waiting for this teacher/admin to grade. */
+    public function pendingGradingCount(): int
+    {
+        if (! in_array($this->role, ['org_admin', 'teacher'], true)) {
+            return 0;
+        }
+
+        $courseIds = Course::manageableBy($this)->pluck('id');
+
+        return QuizAttempt::pendingReview()->whereHas('quiz', fn ($q) => $q->whereIn('course_id', $courseIds))->count()
+            + AssignmentSubmission::where('status', 'submitted')->whereHas('assignment', fn ($q) => $q->whereIn('course_id', $courseIds))->count();
+    }
+
+    /** Open assignments a student still has to hand in (not submitted, or returned for changes). */
+    public function assignmentsToDoCount(): int
+    {
+        $courseIds = Enrollment::where('user_id', $this->id)->where('status', 'active')->pluck('course_id');
+        if ($courseIds->isEmpty()) {
+            return 0;
+        }
+
+        return Assignment::visible()
+            ->whereIn('course_id', $courseIds)
+            ->get(['id', 'course_id', 'due_at', 'allow_late', 'late_until'])
+            ->load(['submissions' => fn ($q) => $q->where('user_id', $this->id)])
+            ->filter(function (Assignment $a) {
+                $sub = $a->submissions->first();
+                return $sub ? $sub->isReturned() : ! $a->isClosed();
+            })
+            ->count();
+    }
+
+    /** Conversations with a message from someone else that this user hasn't read yet. */
+    public function unreadConversationsCount(): int
+    {
+        return Conversation::query()
+            ->join('conversation_participants as cp', 'cp.conversation_id', '=', 'conversations.id')
+            ->where('cp.user_id', $this->id)
+            // Unread = a message from someone else newer than the last one I've seen.
+            ->whereExists(fn ($q) => $q->selectRaw('1')->from('messages')
+                ->whereColumn('messages.conversation_id', 'conversations.id')
+                ->where('messages.user_id', '!=', $this->id)
+                ->whereRaw('messages.id > COALESCE(cp.last_read_message_id, 0)'))
+            ->count();
+    }
+
+    /** Courses this user is the assigned teacher of. */
+    public function taughtCourses()
+    {
+        return $this->hasMany(Course::class, 'teacher_id');
+    }
+
+    /** Org admins and teachers can be assigned as a course's teacher. */
+    public function canTeach(): bool
+    {
+        return in_array($this->role, ['org_admin', 'teacher'], true);
+    }
+
+    // Role Check Methods
+    public function isSuperAdmin()
+    {
+        return $this->role === 'super_admin';
+    }
+
+    public function isOrgAdmin()
+    {
+        return $this->role === 'org_admin';
+    }
+
+    public function isTeacher()
+    {
+        return $this->role === 'teacher';
+    }
+
+    public function isStudent()
+    {
+        return $this->role === 'student';
+    }
+}

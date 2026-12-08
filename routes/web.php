@@ -1,0 +1,256 @@
+<?php
+
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboard;
+use App\Http\Controllers\SuperAdmin\OrganizationController;
+use App\Http\Controllers\CertificateVerificationController;
+use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\OrgAdmin\AnalyticsController;
+use App\Http\Controllers\OrgAdmin\ReportController;
+use App\Http\Controllers\AssignmentFileController;
+use App\Http\Controllers\OrgAdmin\AssignmentController;
+use App\Http\Controllers\Student\AssignmentController as StudentAssignmentController;
+use App\Http\Controllers\Student\ReportController as StudentReportController;
+use App\Http\Controllers\MessageController;
+use App\Http\Controllers\OrgAdmin\CourseController;
+use App\Http\Controllers\Student\CertificateController as StudentCertificateController;
+use App\Http\Controllers\Student\CourseController as StudentCourseController;
+use App\Http\Controllers\Student\ProfileController as StudentProfileController;
+use App\Http\Controllers\OrgAdmin\DashboardController;
+use App\Http\Controllers\OrgAdmin\GradingController;
+use App\Http\Controllers\OrgAdmin\MediaController;
+use App\Http\Controllers\OrgAdmin\SettingsController;
+use App\Http\Controllers\OrgAdmin\UserController;
+use App\Http\Controllers\Teacher\DashboardController as TeacherDashboard;
+use App\Http\Controllers\Student\DashboardController as StudentDashboard;
+use App\Http\Controllers\QuizController;
+use App\Livewire\TakeQuiz;
+use App\Models\Course;  // 🆕 Import Course Model
+use App\Models\Lesson;  // 🆕 Import Course Model
+use App\Models\Quiz;
+use App\Services\QuestionImporter;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+// Redirect after login based on role
+Route::get('/dashboard', function () {
+    $user = Auth::user();
+    return match ($user->role) {
+        'super_admin' => redirect()->route('superadmin.dashboard'),
+        'org_admin' => redirect()->route('admin.dashboard'),
+        'teacher' => redirect()->route('teacher.dashboard'),
+        'student' => redirect()->route('student.dashboard'),
+        default => redirect()->route('login'),
+    };
+})->middleware(['auth', 'verified'])->name('dashboard');
+
+// Super Admin Routes
+Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('superadmin.')->group(function () {
+    Route::get('/dashboard', [SuperAdminDashboard::class, 'index'])->name('dashboard');
+    Route::resource('organizations', OrganizationController::class);
+});
+
+// Teacher Routes
+Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')->group(function () {
+    Route::get('/dashboard', [TeacherDashboard::class, 'index'])->name('dashboard');
+});
+
+// Student Routes
+Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')->group(function () {
+    Route::get('/dashboard', [StudentDashboard::class, 'index'])->name('dashboard');
+
+    // Course catalog, enrollment and learning
+    Route::get('/courses', [StudentCourseController::class, 'catalog'])->name('courses.index');
+    Route::get('/my-courses', [StudentCourseController::class, 'mine'])->name('courses.mine');
+    Route::get('/courses/{course}', [StudentCourseController::class, 'show'])->name('courses.show');
+    Route::post('/courses/{course}/enroll', [StudentCourseController::class, 'enroll'])->name('courses.enroll');
+    Route::delete('/courses/{course}/enroll', [StudentCourseController::class, 'unenroll'])->name('courses.unenroll');
+    Route::get('/courses/{course}/continue', [StudentCourseController::class, 'resume'])->name('courses.resume');
+    Route::get('/courses/{course}/lessons/{lesson}', [StudentCourseController::class, 'lesson'])->name('courses.lesson');
+    Route::get('/courses/{course}/quizzes/{quiz}', [StudentCourseController::class, 'quiz'])->name('courses.quiz');
+    Route::post('/courses/{course}/lessons/{lesson}/complete', [StudentCourseController::class, 'complete'])->name('courses.lesson.complete');
+    Route::delete('/courses/{course}/lessons/{lesson}/complete', [StudentCourseController::class, 'incomplete'])->name('courses.lesson.incomplete');
+    Route::post('/courses/{course}/lessons/{lesson}/heartbeat', [StudentCourseController::class, 'heartbeat'])
+        ->middleware('throttle:30,1')->name('courses.lesson.heartbeat');
+
+    Route::get('/announcements', [AnnouncementController::class, 'forStudent'])->name('announcements');
+
+    // My progress report
+    Route::get('/progress', [StudentReportController::class, 'index'])->name('reports.index');
+    Route::get('/progress/export', [StudentReportController::class, 'export'])->name('reports.export');
+
+    // Assignments
+    Route::get('/assignments', [StudentAssignmentController::class, 'index'])->name('assignments.index');
+    Route::post('/courses/{course}/lessons/{lesson}/assignment', [StudentAssignmentController::class, 'submit'])
+        ->middleware('throttle:20,1')->name('assignments.submit');
+
+    // Profile
+    Route::get('/profile', [StudentProfileController::class, 'show'])->name('profile');
+    Route::patch('/profile', [StudentProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [StudentProfileController::class, 'password'])->name('profile.password');
+
+    // Certificates
+    Route::get('/certificates', [StudentCertificateController::class, 'index'])->name('certificates.index');
+    Route::get('/certificates/{certificate}', [StudentCertificateController::class, 'show'])->name('certificates.show');
+    Route::get('/certificates/{certificate}/download', [StudentCertificateController::class, 'download'])->name('certificates.download');
+});
+
+// Public certificate verification (no login needed)
+Route::middleware('throttle:60,1')->group(function () {
+    Route::get('/certificates/verify', [CertificateVerificationController::class, 'form'])->name('certificates.verify.form');
+    Route::get('/certificates/verify/{code}', [CertificateVerificationController::class, 'show'])->name('certificates.verify');
+});
+
+// Quiz Taking & Grading (any authenticated user within the quiz's organization)
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/quizzes/{quizId}/take', TakeQuiz::class)->name('quizzes.take');
+    Route::get('/quiz-attempts/{attempt}/result', [QuizController::class, 'result'])->name('quizzes.result');
+    Route::get('/my/quiz-attempts', [QuizController::class, 'history'])->name('quizzes.history');
+});
+
+// Grading (org admins see the whole organization; teachers see their own courses)
+Route::middleware(['auth', 'role:org_admin,teacher'])->prefix('admin/grading')->name('admin.grading.')->group(function () {
+    Route::get('/', [GradingController::class, 'index'])->name('index');
+    Route::get('/{attempt}', [GradingController::class, 'show'])->name('show');
+    Route::put('/{attempt}', [GradingController::class, 'update'])->name('update');
+});
+
+// Profile Routes (Breeze default)
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+// Organization Admin Routes
+Route::middleware(['auth', 'role:org_admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Analytics & reports
+    Route::get('/analytics/{tab?}', [AnalyticsController::class, 'index'])
+        ->whereIn('tab', ['overview', 'users', 'courses', 'enrollments', 'revenue'])->name('analytics');
+    Route::get('/analytics/{tab}/export', [AnalyticsController::class, 'export'])
+        ->whereIn('tab', ['overview', 'users', 'courses', 'enrollments', 'revenue'])->name('analytics.export');
+
+    // User bulk import (declare BEFORE the resource route so /users/import is not caught by /users/{user})
+    Route::get('/users/import/template', [UserController::class, 'downloadTemplate'])->name('users.import.template');
+    Route::post('/users/import', [UserController::class, 'import'])->name('users.import');
+    Route::patch('/users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
+
+    Route::resource('users', UserController::class);
+    Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
+    Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+    Route::post('/settings/test-email', [SettingsController::class, 'testEmail'])->name('settings.test-email');
+
+    // Media & storage
+    Route::get('/media', [MediaController::class, 'index'])->name('media.index');
+    Route::post('/media/sync', [MediaController::class, 'sync'])->name('media.sync');
+    Route::post('/media/cleanup', [MediaController::class, 'cleanup'])->name('media.cleanup');
+
+    // Enrolling / removing students stays with org admins
+    Route::post('/courses/{course}/students', [CourseController::class, 'enroll'])->name('courses.enroll');
+    Route::patch('/courses/{course}/enrollments/{enrollment}', [CourseController::class, 'updateEnrollment'])->name('courses.enrollments.update');
+    Route::delete('/courses/{course}/enrollments/{enrollment}', [CourseController::class, 'unenroll'])->name('courses.enrollments.destroy');
+});
+
+/*
+| Course management shared by org admins and teachers.
+| Admins manage every course of their organization; teachers only the courses they teach
+| (checked with Course::isManageableBy on every page and Livewire action).
+*/
+Route::middleware(['auth', 'role:org_admin,teacher'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/courses', fn () => view('orgadmin.courses.index'))->name('courses.index');
+    Route::get('/courses/create', fn () => view('orgadmin.courses.create'))->name('courses.create');
+
+    Route::get('/courses/{course}/edit', function (Course $course) {
+        abort_unless($course->isManageableBy(auth()->user()), 403, 'Unauthorized action.');
+        return view('orgadmin.courses.edit', ['course' => $course]);
+    })->name('courses.edit');
+
+    Route::get('/courses/{course}/content', function (Course $course) {
+        abort_unless($course->isManageableBy(auth()->user()), 403, 'Unauthorized action.');
+        return view('orgadmin.courses.content', ['course' => $course]);
+    })->name('courses.content');
+
+    Route::post('/courses/{course}/duplicate', [CourseController::class, 'duplicate'])->name('courses.duplicate');
+    Route::get('/courses/{course}/students', [CourseController::class, 'students'])->name('courses.students');
+    Route::get('/courses/{course}/students/{user}', [CourseController::class, 'studentProgress'])->name('courses.students.show');
+    Route::get('/lessons/{lesson}/preview', [CourseController::class, 'previewLesson'])->name('lessons.preview');
+
+    Route::get('/lessons/{lesson}/quiz', function (Lesson $lesson) {
+        abort_unless($lesson->chapter->course->isManageableBy(auth()->user()), 403, 'Unauthorized action.');
+        return view('orgadmin.lessons.quiz', ['lesson' => $lesson]);
+    })->name('lessons.quiz');
+
+    // Quizzes: course-level quiz builder + question import template
+    Route::get('/quizzes/import-template', function () {
+        return response(QuestionImporter::templateCsv(), 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="questions_import_template.csv"',
+        ]);
+    })->name('quizzes.import-template');
+
+    Route::get('/quizzes/{quiz}/edit', function (Quiz $quiz) {
+        $quiz->load(['course', 'lesson.chapter.course']);
+        abort_unless($quiz->resolveCourse()?->isManageableBy(auth()->user()), 403, 'Unauthorized action.');
+        // Lesson quizzes keep using the lesson quiz page.
+        if ($quiz->lesson_id) {
+            return redirect()->route('admin.lessons.quiz', $quiz->lesson_id);
+        }
+        return view('orgadmin.quizzes.edit', ['quiz' => $quiz]);
+    })->name('quizzes.edit');
+
+    // Course reports (teachers: own courses; admins: all)
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/courses/{course}', [ReportController::class, 'course'])->name('reports.course');
+    Route::get('/reports/courses/{course}/students', [ReportController::class, 'students'])->name('reports.students');
+    Route::get('/reports/courses/{course}/export/{type}', [ReportController::class, 'export'])
+        ->whereIn('type', ['lessons', 'students'])->name('reports.export');
+    Route::get('/reports/students/{user}', [ReportController::class, 'student'])->name('reports.student');
+    Route::get('/reports/students/{user}/export', [ReportController::class, 'studentExport'])->name('reports.student.export');
+
+    // Assignments: settings (per assignment lesson) and grading
+    Route::get('/lessons/{lesson}/assignment', [AssignmentController::class, 'edit'])->name('lessons.assignment');
+    Route::put('/lessons/{lesson}/assignment', [AssignmentController::class, 'update'])->name('lessons.assignment.update');
+    Route::delete('/lessons/{lesson}/assignment/resource', [AssignmentController::class, 'destroyResource'])->name('lessons.assignment.resource.destroy');
+    Route::get('/assignments', [AssignmentController::class, 'index'])->name('assignments.index');
+    Route::get('/assignments/submissions/{submission}', [AssignmentController::class, 'show'])->name('assignments.submissions.show');
+    Route::put('/assignments/submissions/{submission}', [AssignmentController::class, 'grade'])->name('assignments.submissions.grade');
+
+    // Announcements
+    Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
+    Route::get('/announcements/create', [AnnouncementController::class, 'create'])->name('announcements.create');
+    Route::post('/announcements', [AnnouncementController::class, 'store'])->name('announcements.store');
+    Route::get('/announcements/{announcement}', [AnnouncementController::class, 'show'])->name('announcements.show');
+    Route::get('/announcements/{announcement}/edit', [AnnouncementController::class, 'edit'])->name('announcements.edit');
+    Route::put('/announcements/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
+    Route::post('/announcements/{announcement}/expire', [AnnouncementController::class, 'expire'])->name('announcements.expire');
+    Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
+});
+
+// Announcements addressed to me (every role)
+Route::middleware(['auth', 'role:org_admin,teacher,student'])->group(function () {
+    Route::get('/announcements', [AnnouncementController::class, 'inbox'])->name('announcements.inbox');
+});
+
+// Assignment files (private; access checked in the controller)
+Route::middleware(['auth', 'role:org_admin,teacher,student'])->group(function () {
+    Route::get('/assignments/{assignment}/resource', [AssignmentFileController::class, 'resource'])->name('assignments.resource');
+    Route::get('/assignment-submissions/{submission}/files/{index}', [AssignmentFileController::class, 'submission'])
+        ->whereNumber('index')->name('assignments.submissions.file');
+});
+
+// Messages: org admins, teachers and students
+Route::middleware(['auth', 'role:org_admin,teacher,student'])->prefix('messages')->name('messages.')->group(function () {
+    Route::get('/', [MessageController::class, 'index'])->name('index');
+    Route::get('/new', [MessageController::class, 'create'])->name('create');
+    Route::post('/', [MessageController::class, 'store'])->name('store');
+    Route::get('/{conversation}', [MessageController::class, 'show'])->name('show');
+    Route::post('/{conversation}', [MessageController::class, 'reply'])->name('reply');
+});
+
+require __DIR__ . '/auth.php';
