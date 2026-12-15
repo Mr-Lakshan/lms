@@ -30,6 +30,7 @@ class Course extends Model
     protected $casts = [
         'tags' => 'array',
         'price' => 'decimal:2',
+        'forum_enabled' => 'boolean',
     ];
 
     /* ==================== RELATIONSHIPS ==================== */
@@ -73,6 +74,11 @@ class Course extends Model
     }
 
     /** Course-level quizzes only (e.g. a final exam) — not attached to a lesson. */
+    public function forumTopics()
+    {
+        return $this->hasMany(ForumTopic::class);
+    }
+
     public function assignments()
     {
         return $this->hasMany(Assignment::class);

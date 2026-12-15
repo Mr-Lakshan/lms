@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Notifications\NewMessageNotification;
+use Illuminate\Support\Facades\Notification;
 use App\Models\Conversation;
 use App\Models\Course;
 use App\Models\Enrollment;
@@ -141,6 +143,10 @@ class MessageController extends Controller
         $message = $conversation->messages()->create(['user_id' => $sender->id, 'body' => trim($body)]);
         $conversation->update(['last_message_at' => $message->created_at]);
         $conversation->markReadFor($sender);
+
+        // Bell + email for everyone else in the conversation.
+        $recipients = $conversation->participants()->where('users.id', '!=', $sender->id)->where('is_active', true)->get();
+        Notification::send($recipients, new NewMessageNotification($message->setRelation('user', $sender)->setRelation('conversation', $conversation)));
 
         return $message;
     }

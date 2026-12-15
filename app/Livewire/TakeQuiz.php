@@ -237,6 +237,14 @@ class TakeQuiz extends Component
         $this->attempt->refresh()->load('responses.question');
         $this->attempt->calculateScore();
 
+        // Answers waiting for manual grading → tell the course teacher.
+        if ($this->attempt->fresh()->status === 'completed') {
+            $teacher = $this->attempt->quiz?->course?->teacher;
+            if ($teacher && $teacher->is_active && $teacher->id !== auth()->id()) {
+                $teacher->notify(new \App\Notifications\QuizNeedsGradingNotification($this->attempt->load('user', 'quiz')));
+            }
+        }
+
         $this->redirectRoute('quizzes.result', ['attempt' => $this->attempt->id]);
     }
 

@@ -111,6 +111,7 @@ class CourseController extends Controller
 
         foreach (\App\Models\User::whereIn('id', $toAdd)->get() as $student) {
             $progress->enroll($student, $course, auth()->user());
+            $student->notify(new \App\Notifications\EnrolledNotification($course));
         }
 
         return back()->with('success', count($toAdd) . ' ' . str('student')->plural(count($toAdd)) . ' enrolled.');

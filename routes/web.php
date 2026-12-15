@@ -5,6 +5,8 @@ use App\Http\Controllers\SuperAdmin\DashboardController as SuperAdminDashboard;
 use App\Http\Controllers\SuperAdmin\OrganizationController;
 use App\Http\Controllers\CertificateVerificationController;
 use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ForumController;
 use App\Http\Controllers\OrgAdmin\AnalyticsController;
 use App\Http\Controllers\OrgAdmin\ReportController;
 use App\Http\Controllers\AssignmentFileController;
@@ -230,6 +232,36 @@ Route::middleware(['auth', 'role:org_admin,teacher'])->prefix('admin')->name('ad
     Route::put('/announcements/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
     Route::post('/announcements/{announcement}/expire', [AnnouncementController::class, 'expire'])->name('announcements.expire');
     Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
+});
+
+// Notifications: bell, list and settings (every role)
+Route::middleware(['auth', 'role:org_admin,teacher,student'])->prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::get('/count', [NotificationController::class, 'count'])->name('count');
+    Route::get('/settings', [NotificationController::class, 'preferences'])->name('preferences');
+    Route::put('/settings', [NotificationController::class, 'updatePreferences'])->name('preferences.update');
+    Route::post('/read-all', [NotificationController::class, 'markAllRead'])->name('read-all');
+    Route::delete('/read', [NotificationController::class, 'destroyRead'])->name('clear-read');
+    Route::get('/{id}', [NotificationController::class, 'open'])->name('open');
+});
+
+// Course discussion forums (every role; access checked in ForumAccess)
+Route::middleware(['auth', 'role:org_admin,teacher,student'])->prefix('forum')->name('forum.')->group(function () {
+    Route::get('/', [ForumController::class, 'overview'])->name('overview');
+    Route::get('/courses/{course}', [ForumController::class, 'index'])->name('index');
+    Route::get('/courses/{course}/new', [ForumController::class, 'create'])->name('create');
+    Route::post('/courses/{course}', [ForumController::class, 'store'])->middleware('throttle:10,1')->name('store');
+    Route::post('/courses/{course}/toggle', [ForumController::class, 'toggle'])->name('toggle');
+    Route::get('/topics/{topic}', [ForumController::class, 'show'])->name('show');
+    Route::get('/topics/{topic}/edit', [ForumController::class, 'edit'])->name('edit');
+    Route::put('/topics/{topic}', [ForumController::class, 'update'])->name('update');
+    Route::delete('/topics/{topic}', [ForumController::class, 'destroy'])->name('destroy');
+    Route::post('/topics/{topic}/replies', [ForumController::class, 'reply'])->middleware('throttle:20,1')->name('reply');
+    Route::post('/topics/{topic}/answer', [ForumController::class, 'answer'])->name('answer');
+    Route::post('/topics/{topic}/moderate', [ForumController::class, 'moderateTopic'])->name('moderate');
+    Route::put('/replies/{post}', [ForumController::class, 'updatePost'])->name('posts.update');
+    Route::delete('/replies/{post}', [ForumController::class, 'destroyPost'])->name('posts.destroy');
+    Route::post('/replies/{post}/moderate', [ForumController::class, 'moderatePost'])->name('posts.moderate');
 });
 
 // Announcements addressed to me (every role)

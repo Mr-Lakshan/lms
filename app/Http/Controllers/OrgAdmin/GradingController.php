@@ -155,6 +155,12 @@ class GradingController extends Controller
         $attempt->unsetRelation('responses');
         $attempt->calculateScore();
 
+        // Fully graded now → tell the student.
+        $attempt->refresh();
+        if ($attempt->status === 'graded' && $attempt->user) {
+            $attempt->user->notify(new \App\Notifications\QuizGradedNotification($attempt->load('quiz')));
+        }
+
         if ($attempt->isGraded()) {
             $attempt->update(['graded_by' => auth()->id(), 'graded_at' => now()]);
         }

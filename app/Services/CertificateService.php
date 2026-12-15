@@ -25,7 +25,7 @@ class CertificateService
             return $existing;
         }
 
-        return DB::transaction(function () use ($enrollment) {
+        $certificate = DB::transaction(function () use ($enrollment) {
             $course = $enrollment->course;
 
             return Certificate::create([
@@ -42,6 +42,10 @@ class CertificateService
                 'issued_at' => $enrollment->completed_at ?? now(),
             ]);
         });
+
+        $enrollment->user?->notify(new \App\Notifications\CertificateIssuedNotification($certificate));
+
+        return $certificate;
     }
 
     /** Average of the student's best score in each quiz of the course, or null. */

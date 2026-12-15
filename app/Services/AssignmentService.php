@@ -100,6 +100,12 @@ class AssignmentService
 
         $submission->deleteFiles($removed);
 
+        // Tell the course teacher there's work to grade.
+        $teacher = $assignment->course->teacher;
+        if ($teacher && $teacher->is_active && $teacher->id !== $student->id) {
+            $teacher->notify(new \App\Notifications\AssignmentSubmittedNotification($submission->fresh()->load('user', 'assignment.course')));
+        }
+
         if ($enrollment) {
             $enrollment->update(['last_accessed_at' => now()]);
         }
@@ -128,6 +134,7 @@ class AssignmentService
         ]);
 
         $this->progress->onAssignmentGraded($submission);
+        $this->notifyStudent($submission);
 
         return $submission->fresh();
     }
@@ -149,8 +156,15 @@ class AssignmentService
         ]);
 
         $this->progress->onAssignmentGraded($submission);
+        $this->notifyStudent($submission);
 
         return $submission->fresh();
+    }
+
+    private function notifyStudent(AssignmentSubmission $submission): void
+    {
+        $submission = $submission->fresh()->load('user', 'assignment');
+        $submission->user?->notify(new \App\Notifications\AssignmentGradedNotification($submission));
     }
 
     /** Per-assignment numbers for teachers. */

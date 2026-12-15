@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\AnnouncementMail;
 use App\Models\Announcement;
 use App\Models\Course;
 use App\Models\User;
+use App\Notifications\AnnouncementNotification;
+use App\Notifications\Channels\OrganizationMailChannel;
+use App\Notifications\NotificationTypes;
 use App\Services\OrganizationMailer;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -90,13 +93,10 @@ class AnnouncementController extends Controller
 
         $message = "Announcement posted to {$announcement->recipients_count} " . str('person')->plural($announcement->recipients_count) . '.';
 
+        [$sent] = $this->deliver($announcement, $request->boolean('send_email'));
         if ($request->boolean('send_email')) {
-            [$sent, $failed] = $this->email($announcement, $mailer);
             $announcement->update(['emailed_count' => $sent, 'emailed_at' => $sent ? now() : null]);
             $message .= " Emailed to {$sent}.";
-            if ($failed) {
-                $message .= " {$failed} could not be sent (check Settings → Email).";
-            }
         }
 
         return redirect()->route('admin.announcements.index', array_filter(['course' => $request->input('return_course')]))
@@ -146,9 +146,18 @@ class AnnouncementController extends Controller
 
         $message = 'Announcement updated.';
         if ($request->boolean('send_email')) {
-            [$sent, $failed] = $this->email($announcement, $mailer);
+            // Re-send by email only (no second bell notification).
+            $sent = 0;
+            $announcement->loadMissing('course', 'author', 'organization');
+            $announcement->recipients()->where('id', '!=', auth()->id())->orderBy('id')->chunk(200, function ($recipients) use ($announcement, &$sent) {
+                $wanting = $recipients->filter(fn ($u) => NotificationTypes::wants($u, 'announcement', 'mail'));
+                foreach ($wanting as $u) {
+                    app(OrganizationMailChannel::class)->send($u, new AnnouncementNotification($announcement, true));
+                }
+                $sent += $wanting->count();
+            });
             $announcement->update(['emailed_count' => $announcement->emailed_count + $sent, 'emailed_at' => $sent ? now() : $announcement->emailed_at]);
-            $message .= " Emailed to {$sent}." . ($failed ? " {$failed} could not be sent." : '');
+            $message .= " Emailed to {$sent}.";
         }
 
         return redirect()->route('admin.announcements.show', $announcement)->with('success', $message);
@@ -264,25 +273,24 @@ class AnnouncementController extends Controller
         abort_unless($announcement->isManageableBy($user), 403);
     }
 
-    /** @return array{0:int,1:int} sent, failed */
-    private function email(Announcement $announcement, OrganizationMailer $mailer): array
+    /**
+     * In-app notification for every recipient; email too when asked
+     * (only to people who haven't turned announcement emails off).
+     *
+     * @return array{0:int,1:int} emailed, 0
+     */
+    private function deliver(Announcement $announcement, bool $email): array
     {
         $announcement->loadMissing('course', 'author', 'organization');
-        $organization = $announcement->organization;
-        $transport = $mailer->for($organization);
-        $from = $mailer->from($organization);
-        $sent = $failed = 0;
+        $emailed = 0;
 
-        $announcement->recipients()->orderBy('id')->each(function ($recipient) use ($transport, $announcement, $from, &$sent, &$failed) {
-            try {
-                $transport->to($recipient->email)->send(new AnnouncementMail($announcement, $from));
-                $sent++;
-            } catch (\Throwable $e) {
-                report($e);
-                $failed++;
+        $announcement->recipients()->where('id', '!=', auth()->id())->orderBy('id')->chunk(200, function ($recipients) use ($announcement, $email, &$emailed) {
+            Notification::send($recipients, new AnnouncementNotification($announcement, $email));
+            if ($email) {
+                $emailed += $recipients->filter(fn ($u) => NotificationTypes::wants($u, 'announcement', 'mail'))->count();
             }
         });
 
-        return [$sent, $failed];
+        return [$emailed, 0];
     }
 }
