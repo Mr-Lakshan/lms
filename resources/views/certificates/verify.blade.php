@@ -23,14 +23,14 @@
                 </div>
                 @else
                 <div class="px-6 py-4 bg-red-50 border-b border-red-100">
-                    <p class="font-semibold text-red-800">This certificate was revoked on {{ $certificate->revoked_at->format('F j, Y') }}.</p>
+                    <p class="font-semibold text-red-800">This certificate was revoked on {{ \App\Support\Regional::format($certificate->revoked_at, 'F j, Y') }}.</p>
                 </div>
                 @endif
                 <dl class="p-6 space-y-3 text-sm">
                     <div class="flex justify-between gap-4"><dt class="text-gray-500">Awarded to</dt><dd class="font-semibold text-gray-900 text-right">{{ $certificate->student_name }}</dd></div>
                     <div class="flex justify-between gap-4"><dt class="text-gray-500">Course</dt><dd class="font-semibold text-gray-900 text-right">{{ $certificate->course_title }}</dd></div>
                     <div class="flex justify-between gap-4"><dt class="text-gray-500">Issued by</dt><dd class="text-gray-900 text-right">{{ $certificate->organization_name }}</dd></div>
-                    <div class="flex justify-between gap-4"><dt class="text-gray-500">Date</dt><dd class="text-gray-900 text-right">{{ $certificate->issued_at->format('F j, Y') }}</dd></div>
+                    <div class="flex justify-between gap-4"><dt class="text-gray-500">Date</dt><dd class="text-gray-900 text-right">{{ \App\Support\Regional::format($certificate->issued_at, 'F j, Y') }}</dd></div>
                     <div class="flex justify-between gap-4"><dt class="text-gray-500">Certificate no.</dt><dd class="font-mono text-gray-900 text-right">{{ $certificate->certificate_number }}</dd></div>
                 </dl>
             </div>

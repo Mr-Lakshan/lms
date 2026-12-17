@@ -26,7 +26,7 @@
             <div class="flex {{ $mine ? 'justify-end' : 'justify-start' }}" @if($loop->last) id="latest" @endif>
                 <div class="max-w-[80%]">
                     <div class="px-4 py-3 rounded-2xl text-sm whitespace-pre-line {{ $mine ? 'bg-primary-600 text-white rounded-br-sm' : 'bg-gray-100 text-gray-900 rounded-bl-sm' }}">{{ $message->body }}</div>
-                    <p class="mt-1 text-xs text-gray-400 {{ $mine ? 'text-right' : '' }}">{{ $mine ? 'You' : ($message->sender->name ?? 'Deleted user') }} · {{ $message->created_at->format('M j, g:i A') }}</p>
+                    <p class="mt-1 text-xs text-gray-400 {{ $mine ? 'text-right' : '' }}">{{ $mine ? 'You' : ($message->sender->name ?? 'Deleted user') }} · {{ \App\Support\Regional::format($message->created_at, 'M j, g:i A') }}</p>
                 </div>
             </div>
             @endforeach

@@ -5,7 +5,8 @@
 @section('content')
 @php
     $input = 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500';
-    $dt = fn ($d) => $d ? $d->format('Y-m-d\TH:i') : '';
+    // Shown in the viewer's timezone; old() values come back in the app timezone.
+    $dt = fn ($d) => \App\Support\Regional::input($d);
     $defaultExt = str_replace(',', ', ', config('lms.assignments.default_extensions'));
 @endphp
 <div class="max-w-5xl mx-auto space-y-6">
@@ -27,7 +28,7 @@
                     <span class="px-2.5 py-1 rounded-full text-xs font-semibold {{ $assignment->is_published ? 'bg-green-100 text-green-800' : 'bg-white/20 text-white' }}">
                         {{ $assignment->is_published ? 'Published' : 'Draft — students can\'t see it yet' }}
                     </span>
-                    @if($assignment->due_at)<span class="ml-2 text-cream-100">Due {{ $assignment->due_at->format('M j, Y g:i A') }}</span>@endif
+                    @if($assignment->due_at)<span class="ml-2 text-cream-100">Due {{ \App\Support\Regional::format($assignment->due_at, 'M j, Y g:i A') }}</span>@endif
                 </p>
             </div>
             <div class="flex flex-wrap gap-2">

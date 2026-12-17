@@ -77,7 +77,7 @@ class ReportExporter
             $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14);
             $sheet->setCellValueExplicit('A2', (string) ($document['subtitle'] ?? ''), DataType::TYPE_STRING);
             $sheet->getStyle('A2')->getFont()->getColor()->setRGB('6B7280');
-            $sheet->setCellValueExplicit('A3', 'Generated ' . now()->format('M j, Y g:i A'), DataType::TYPE_STRING);
+            $sheet->setCellValueExplicit('A3', 'Generated ' . \App\Support\Regional::format(now(), 'M j, Y g:i A'), DataType::TYPE_STRING);
             $sheet->getStyle('A3')->getFont()->getColor()->setRGB('6B7280');
 
             $r = 5;

@@ -28,8 +28,8 @@
             <div class="flex-1 min-w-0">
                 <a href="{{ route('student.courses.show', $course) }}" class="font-semibold text-gray-900 hover:text-primary-600">{{ $course->title }}</a>
                 <p class="text-xs text-gray-500 mt-1">
-                    {{ $course->teacher->name ?? '' }} · enrolled {{ $enrollment->enrolled_at?->format('M j, Y') }}
-                    @if($enrollment->completed_at) · completed {{ $enrollment->completed_at->format('M j, Y') }} @endif
+                    {{ $course->teacher->name ?? '' }} · enrolled {{ \App\Support\Regional::format($enrollment->enrolled_at, 'M j, Y') }}
+                    @if($enrollment->completed_at) · completed {{ \App\Support\Regional::format($enrollment->completed_at, 'M j, Y') }} @endif
                 </p>
                 <div class="mt-3 flex items-center gap-3">
                     <div class="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden">

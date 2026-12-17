@@ -88,7 +88,7 @@
                         <td class="px-6 py-3"><p class="font-medium text-gray-900">{{ $e->user?->name }}</p><p class="text-xs text-gray-500">{{ $e->user?->email }}</p></td>
                         <td class="px-6 py-3 text-gray-700">{{ $e->course?->title }}</td>
                         <td class="px-6 py-3 text-gray-600">{{ $e->enrolledBy ? 'Added by ' . $e->enrolledBy->name : 'Self-enrolled' }}</td>
-                        <td class="px-6 py-3 text-gray-600 whitespace-nowrap">{{ $e->enrolled_at?->format('M j, Y') }}</td>
+                        <td class="px-6 py-3 text-gray-600 whitespace-nowrap">{{ \App\Support\Regional::format($e->enrolled_at, 'M j, Y') }}</td>
                         <td class="px-6 py-3 text-right tabular-nums text-gray-900">{{ (int) round($e->progress_percentage) }}%</td>
                     </tr>
                     @empty

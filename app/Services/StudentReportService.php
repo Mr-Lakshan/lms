@@ -203,7 +203,7 @@ class StudentReportService
         $recent = $attempts->sortBy('completed_at')->slice(-20)->values();
 
         return [
-            'labels' => $recent->map(fn ($a) => $a->completed_at?->format('M j') . ' · ' . \Illuminate\Support\Str::limit($a->quiz?->title, 18))->all(),
+            'labels' => $recent->map(fn ($a) => \App\Support\Regional::format($a->completed_at, 'M j') . ' · ' . \Illuminate\Support\Str::limit($a->quiz?->title, 18))->all(),
             'series' => [['name' => 'Score %', 'data' => $recent->map(fn ($a) => round((float) $a->percentage, 1))->all()]],
         ];
     }
@@ -232,7 +232,7 @@ class StudentReportService
             });
 
         return [
-            'labels' => collect(array_keys($weeks))->map(fn ($d) => CarbonImmutable::parse($d)->format('M j'))->all(),
+            'labels' => collect(array_keys($weeks))->map(fn ($d) => \App\Support\Regional::format(CarbonImmutable::parse($d), 'M j'))->all(),
             'series' => [['name' => 'Lessons completed', 'data' => array_values($weeks)]],
         ];
     }
@@ -288,7 +288,7 @@ class StudentReportService
             'header' => ['Course', 'Status', 'Progress', 'Lessons', 'Time', 'Quiz avg %', 'Enrolled', 'Completed', 'Certificate'],
             'rows' => $r['courses']->map(fn ($c) => [
                 $c['title'], ucfirst($c['status']), $c['progress'], $c['lessons_done'] . '/' . $c['lessons_total'], self::duration($c['seconds']),
-                $c['quiz_avg'], $c['enrolled_at']?->format('M j, Y'), $c['completed_at']?->format('M j, Y'), $c['certificate']?->certificate_number,
+                $c['quiz_avg'], \App\Support\Regional::format($c['enrolled_at'], 'M j, Y'), \App\Support\Regional::format($c['completed_at'], 'M j, Y'), $c['certificate']?->certificate_number,
             ])->all(),
             'align' => ['left', 'left', 'left', 'right', 'right', 'right', 'left', 'left', 'left'],
             'nowrap' => [1, 6, 7],
@@ -301,7 +301,7 @@ class StudentReportService
                 'header' => ['Quiz', 'Course', 'Attempts', 'Best %', 'Latest %', 'Pass mark %', 'Result', 'Last attempt'],
                 'rows' => $r['quizzes']->map(fn ($q) => [
                     $q['title'], $q['course'], $q['attempts'], $q['best'], $q['latest'], $q['passing_score'],
-                    $q['passed'] ? 'Passed' : ($q['pending'] && $q['best'] === null ? 'Being graded' : 'Not yet passed'), $q['last_at']?->format('M j, Y'),
+                    $q['passed'] ? 'Passed' : ($q['pending'] && $q['best'] === null ? 'Being graded' : 'Not yet passed'), \App\Support\Regional::format($q['last_at'], 'M j, Y'),
                 ])->all(),
                 'align' => ['left', 'left', 'right', 'right', 'right', 'right', 'left', 'left'],
                 'nowrap' => [6, 7],
@@ -313,7 +313,7 @@ class StudentReportService
                 'title' => 'Assignments',
                 'header' => ['Assignment', 'Course', 'Submitted', 'Status', 'Score'],
                 'rows' => $r['assignments']->map(fn ($a) => [
-                    $a->assignment?->title, $a->assignment?->course?->title, $a->submitted_at?->format('M j, Y') . ($a->is_late ? ' (late)' : ''),
+                    $a->assignment?->title, $a->assignment?->course?->title, \App\Support\Regional::format($a->submitted_at, 'M j, Y') . ($a->is_late ? ' (late)' : ''),
                     $a->status_label, $a->score_label,
                 ])->all(),
             ];
@@ -323,13 +323,13 @@ class StudentReportService
             $sections[] = [
                 'title' => 'Certificates',
                 'header' => ['Course', 'Certificate no.', 'Issued', 'Score'],
-                'rows' => $r['certificates']->map(fn ($c) => [$c->course?->title, $c->certificate_number, $c->issued_at?->format('M j, Y'), $c->score !== null ? $pct($c->score) : null])->all(),
+                'rows' => $r['certificates']->map(fn ($c) => [$c->course?->title, $c->certificate_number, \App\Support\Regional::format($c->issued_at, 'M j, Y'), $c->score !== null ? $pct($c->score) : null])->all(),
             ];
         }
 
         return [
             'title' => 'Learning report · ' . $this->student->name,
-            'subtitle' => $this->student->email . ' · as of ' . now()->format('M j, Y'),
+            'subtitle' => $this->student->email . ' · as of ' . \App\Support\Regional::format(now(), 'M j, Y'),
             'orientation' => 'landscape',
             'kpis' => [
                 ['label' => 'Courses', 'value' => (string) $s['courses'], 'raw' => $s['courses'], 'hint' => $s['completed'] . ' completed · ' . $s['in_progress'] . ' in progress'],

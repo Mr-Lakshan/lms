@@ -32,7 +32,7 @@
                     <h1 class="text-2xl font-bold text-gray-900">{{ $student->name }}</h1>
                     <p class="text-sm text-gray-500">{{ $student->email }} · <a href="{{ route('admin.reports.student', $student) }}" class="text-primary-600 hover:underline">Learning report (all courses)</a></p>
                     <p class="text-xs text-gray-500 mt-1">
-                        Enrolled {{ $enrollment->enrolled_at?->format('M j, Y') }}
+                        Enrolled {{ \App\Support\Regional::format($enrollment->enrolled_at, 'M j, Y') }}
                         @if($enrollment->last_accessed_at) · last active {{ $enrollment->last_accessed_at->diffForHumans() }} @else · not started yet @endif
                     </p>
                 </div>
@@ -54,7 +54,7 @@
             <div>
                 <p class="text-xs text-gray-500">Certificate</p>
                 <p class="text-sm font-semibold {{ $certificate ? 'text-amber-700' : 'text-gray-400' }}">{{ $certificate ? $certificate->certificate_number : 'Not yet' }}</p>
-                @if($certificate)<p class="text-xs text-gray-500">{{ $certificate->issued_at->format('M j, Y') }}</p>@endif
+                @if($certificate)<p class="text-xs text-gray-500">{{ \App\Support\Regional::format($certificate->issued_at, 'M j, Y') }}</p>@endif
             </div>
         </div>
     </div>
@@ -84,14 +84,14 @@
                         </td>
                         <td class="px-4 py-3">
                             @if($done)
-                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">Completed {{ $row?->completed_at?->format('M j') }}</span>
+                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">Completed {{ \App\Support\Regional::format($row?->completed_at, 'M j') }}</span>
                             @elseif($row)
                                 <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">In progress</span>
                             @else
                                 <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600">Not started</span>
                             @endif
                         </td>
-                        <td class="px-4 py-3 text-gray-600 whitespace-nowrap">{{ $row?->started_at?->format('M j, Y g:i A') ?? '—' }}</td>
+                        <td class="px-4 py-3 text-gray-600 whitespace-nowrap">{{ \App\Support\Regional::format($row?->started_at, 'M j, Y g:i A') ?? '—' }}</td>
                         <td class="px-4 py-3 text-right text-gray-700">{{ $row ? $fmt($row->time_spent_seconds) : '—' }}</td>
                     </tr>
                     @endforeach
@@ -142,7 +142,7 @@
                     <tr>
                         <td class="px-4 py-3 font-medium text-gray-900">{{ $attempt->quiz->title ?? '—' }}</td>
                         <td class="px-4 py-3 text-gray-600">#{{ $attempt->attempt_number }}</td>
-                        <td class="px-4 py-3 text-gray-600 whitespace-nowrap">{{ ($attempt->completed_at ?? $attempt->started_at)?->format('M j, Y g:i A') }}</td>
+                        <td class="px-4 py-3 text-gray-600 whitespace-nowrap">{{ \App\Support\Regional::format(($attempt->completed_at ?? $attempt->started_at), 'M j, Y g:i A') }}</td>
                         <td class="px-4 py-3 text-right font-semibold text-gray-900">{{ $attempt->isInProgress() ? '—' : rtrim(rtrim(number_format((float) $attempt->percentage, 1), '0'), '.') . '%' }}</td>
                         <td class="px-4 py-3">
                             @if($attempt->isInProgress())
@@ -189,7 +189,7 @@
                     <tr>
                         <td class="px-4 py-3 font-medium text-gray-900">{{ $submission->assignment->title }}</td>
                         <td class="px-4 py-3 text-gray-600 whitespace-nowrap">
-                            {{ $submission->submitted_at?->format('M j, Y g:i A') }}
+                            {{ \App\Support\Regional::format($submission->submitted_at, 'M j, Y g:i A') }}
                             @if($submission->is_late)<span class="ml-1 text-xs font-semibold text-red-600">Late</span>@endif
                         </td>
                         <td class="px-4 py-3 text-right font-semibold text-gray-900">{{ $submission->score_label ?? '—' }}</td>

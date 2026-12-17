@@ -54,6 +54,12 @@ Route::get('/dashboard', function () {
 Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('superadmin.')->group(function () {
     Route::get('/dashboard', [SuperAdminDashboard::class, 'index'])->name('dashboard');
     Route::resource('organizations', OrganizationController::class);
+
+    // System Settings (platform defaults)
+    Route::get('/settings', [\App\Http\Controllers\SuperAdmin\SettingsController::class, 'index'])->name('settings.index');
+    Route::post('/settings/test-email', [\App\Http\Controllers\SuperAdmin\SettingsController::class, 'testEmail'])->name('settings.test-email');
+    Route::put('/settings/{section}', [\App\Http\Controllers\SuperAdmin\SettingsController::class, 'update'])
+        ->whereIn('section', ['general', 'email', 'uploads', 'regional', 'language'])->name('settings.update');
 });
 
 // Teacher Routes
@@ -233,6 +239,10 @@ Route::middleware(['auth', 'role:org_admin,teacher'])->prefix('admin')->name('ad
     Route::post('/announcements/{announcement}/expire', [AnnouncementController::class, 'expire'])->name('announcements.expire');
     Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
 });
+
+// Language & timezone chosen by the user (profile pages, every role)
+Route::put('/preferences/regional', [\App\Http\Controllers\RegionalPreferenceController::class, 'update'])
+    ->middleware('auth')->name('preferences.regional.update');
 
 // Notifications: bell, list and settings (every role)
 Route::middleware(['auth', 'role:org_admin,teacher,student'])->prefix('notifications')->name('notifications.')->group(function () {

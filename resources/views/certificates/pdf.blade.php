@@ -52,7 +52,7 @@
                 <tr>
                     <td style="text-align: left;">
                         <div class="line">
-                            {{ $certificate->issued_at->format('F j, Y') }}<br>
+                            {{ \App\Support\Regional::format($certificate->issued_at, 'F j, Y') }}<br>
                             <span class="small">Date of issue</span>
                         </div>
                     </td>

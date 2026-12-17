@@ -4,11 +4,13 @@
 {{ $announcement->body }}
 
 --
-{{ $announcement->author->name ?? 'Your teacher' }}{{ $announcement->course ? ' · ' . $announcement->course->title : '' }}
+{{ $announcement->author->name ?? 'Staff' }}{{ $announcement->course ? ' · ' . $announcement->course->title : '' }}
 {{ $announcement->organization->name ?? '' }}
 
-@if($announcement->course_id)
+@if($announcement->audience === 'course' && $announcement->course_id)
 Open the course: {{ route('student.courses.show', $announcement->course_id) }}
 @else
-Your dashboard: {{ route('student.dashboard') }}
+See all announcements: {{ route('announcements.inbox') }}
 @endif
+
+You can choose which emails you get here: {{ route('notifications.preferences') }}

@@ -21,7 +21,7 @@ class AssignmentDueNotification extends LmsNotification
 
     public function body(): ?string
     {
-        return $this->assignment->course->title . ' · due ' . $this->assignment->due_at->format('D, M j \a\t g:i A');
+        return $this->assignment->course->title . ' · due ' . \App\Support\Regional::format($this->assignment->due_at, 'D, M j \a\t g:i A');
     }
 
     public function url(): string

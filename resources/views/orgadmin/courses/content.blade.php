@@ -68,6 +68,9 @@
                 <a href="{{ route('admin.courses.students', $course) }}" class="px-4 py-2 bg-white text-primary-700 rounded-lg hover:bg-primary-50 transition duration-150 font-medium">
                     Students ({{ $course->enrollments()->count() }})
                 </a>
+                <a href="{{ route('forum.index', $course) }}" class="px-4 py-2 bg-white text-primary-700 rounded-lg hover:bg-primary-50 transition duration-150 font-medium">
+                    Discussion ({{ $course->forumTopics()->where('is_hidden', false)->count() }})
+                </a>
                 <form method="POST" action="{{ route('admin.courses.duplicate', $course) }}" onsubmit="return confirm('Duplicate this course with all chapters, lessons and quizzes?')">
                     @csrf
                     <button type="submit" class="px-4 py-2 bg-white/10 text-white rounded-lg hover:bg-white/20 transition duration-150 font-medium backdrop-blur-sm">Duplicate</button>

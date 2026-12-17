@@ -19,9 +19,9 @@
                 @if(($showCourse ?? true))
                     <span class="px-2 py-0.5 rounded-full font-semibold {{ $announcement->audience_color }}">{{ $announcement->audience_label }}</span>
                 @endif
-                <span title="{{ $announcement->created_at->format('M j, Y g:i A') }}">{{ $announcement->created_at->diffForHumans() }}</span>
+                <span title="{{ \App\Support\Regional::format($announcement->created_at, 'M j, Y g:i A') }}">{{ $announcement->created_at->diffForHumans() }}</span>
                 @if($announcement->expires_at)
-                    <span>· {{ $announcement->isExpired() ? 'ended' : 'until' }} {{ $announcement->expires_at->format('M j, Y') }}</span>
+                    <span>· {{ $announcement->isExpired() ? 'ended' : 'until' }} {{ \App\Support\Regional::format($announcement->expires_at, 'M j, Y') }}</span>
                 @endif
             </p>
         </div>

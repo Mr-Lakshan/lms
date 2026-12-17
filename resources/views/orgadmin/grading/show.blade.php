@@ -39,7 +39,7 @@
                 <p class="text-sm text-gray-500">{{ $attempt->user->email ?? '' }}</p>
                 <p class="mt-2 text-sm text-gray-600">
                     {{ $attempt->quiz->title }} · {{ $attempt->quiz->resolveCourse()?->title }} · Attempt #{{ $attempt->attempt_number }}
-                    · submitted {{ $attempt->completed_at?->format('M j, Y g:i A') }} · {{ $attempt->time_elapsed }}
+                    · submitted {{ \App\Support\Regional::format($attempt->completed_at, 'M j, Y g:i A') }} · {{ $attempt->time_elapsed }}
                 </p>
             </div>
             <div class="text-left md:text-right">

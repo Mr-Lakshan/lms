@@ -49,6 +49,19 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        // On an organization's own domain, only its members (and the platform super admin) can sign in.
+        if (app()->bound('domain.organization')) {
+            $user = Auth::user();
+            if ($user->role !== 'super_admin' && (int) $user->organization_id !== (int) app('domain.organization')->id) {
+                Auth::guard('web')->logout();
+                RateLimiter::hit($this->throttleKey());
+
+                throw ValidationException::withMessages([
+                    'email' => trans('auth.failed'),
+                ]);
+            }
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

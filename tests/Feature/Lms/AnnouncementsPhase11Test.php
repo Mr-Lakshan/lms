@@ -142,7 +142,7 @@ class AnnouncementsPhase11Test extends TestCase
         $this->assertSame(['Current news'], $this->inboxTitles($this->student));
         $past = $this->actingAs($this->student)->get(route('announcements.inbox', ['past' => 1]))->viewData('announcements')->getCollection()->pluck('title')->all();
         $this->assertSame(['Holiday notice'], $past);
-        $this->actingAs($this->student)->get(route('student.dashboard'))->assertDontSee('Holiday notice');
+        $this->assertNotContains('Holiday notice', $this->actingAs($this->student)->get(route('student.dashboard'))->viewData('announcements')->pluck('title')->all());
 
         $index = fn (string $status) => $this->actingAs($this->admin)->get(route('admin.announcements.index', ['status' => $status]))->viewData('announcements')->getCollection()->pluck('title')->all();
         $this->assertSame(['Current news'], $index('active'));
@@ -220,6 +220,7 @@ class AnnouncementsPhase11Test extends TestCase
         $this->actingAs($this->teacher)->get(route('teacher.dashboard'))->assertSee('Welcome back');
         $this->actingAs($this->admin)->get(route('admin.dashboard'))->assertSee('Welcome back');
         $this->actingAs($this->student)->get(route('student.announcements'))->assertOk()->assertSee('Welcome back');
-        $this->actingAs($this->student)->get(route('student.courses.show', $this->course))->assertDontSee('Welcome back'); // course page = course announcements only
+        // Course page = that course's announcements only.
+        $this->assertSame([], $this->actingAs($this->student)->get(route('student.courses.show', $this->course))->viewData('announcements')->pluck('title')->all());
     }
 }

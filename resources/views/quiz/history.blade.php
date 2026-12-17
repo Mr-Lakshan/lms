@@ -43,7 +43,7 @@
                             <p class="text-xs text-gray-500">{{ $attempt->quiz?->course?->title }}</p>
                         </td>
                         <td class="px-4 py-3 text-gray-600">#{{ $attempt->attempt_number }}</td>
-                        <td class="px-4 py-3 text-gray-600 whitespace-nowrap">{{ ($attempt->completed_at ?? $attempt->started_at)?->format('M j, Y g:i A') }}</td>
+                        <td class="px-4 py-3 text-gray-600 whitespace-nowrap">{{ \App\Support\Regional::format(($attempt->completed_at ?? $attempt->started_at), 'M j, Y g:i A') }}</td>
                         <td class="px-4 py-3 text-right font-semibold text-gray-900">
                             @if($attempt->isInProgress()) — @else {{ rtrim(rtrim(number_format((float) $attempt->percentage, 1), '0'), '.') }}% @endif
                         </td>

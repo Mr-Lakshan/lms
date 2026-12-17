@@ -87,7 +87,7 @@ class AnalyticsService
         return [
             'key' => $this->range,
             'label' => $this->range === 'custom'
-                ? $this->from->format('M j, Y') . ' – ' . $this->to->format('M j, Y')
+                ? \App\Support\Regional::format($this->from, 'M j, Y') . ' – ' . \App\Support\Regional::format($this->to, 'M j, Y')
                 : self::RANGES[$this->range],
             'from' => $this->from,
             'to' => $this->to,
@@ -124,9 +124,9 @@ class AnalyticsService
         $out = [];
         while ($cursor->lte($this->to)) {
             $out[$this->bucketKey($cursor)] = match ($g) {
-                'day' => $cursor->format('M j'),
-                'week' => $cursor->format('M j'),
-                default => $cursor->format('M Y'),
+                'day' => \App\Support\Regional::format($cursor, 'M j'),
+                'week' => \App\Support\Regional::format($cursor, 'M j'),
+                default => \App\Support\Regional::format($cursor, 'M Y'),
             };
             $cursor = match ($g) {
                 'day' => $cursor->addDay(),
@@ -561,7 +561,7 @@ class AnalyticsService
 
         $base = [
             'title' => 'Analytics · ' . ucfirst($tab),
-            'subtitle' => $this->org->name . ' · ' . $range['label'] . ' (' . $range['from']->format('M j, Y') . ' – ' . $range['to']->format('M j, Y') . ')',
+            'subtitle' => $this->org->name . ' · ' . $range['label'] . ' (' . \App\Support\Regional::format($range['from'], 'M j, Y') . ' – ' . \App\Support\Regional::format($range['to'], 'M j, Y') . ')',
             'orientation' => 'portrait',
         ];
 

@@ -192,7 +192,7 @@
                     <tr>
                         <td class="px-6 py-3">
                             <p class="font-medium text-gray-900">{{ $row['assignment']->title }}</p>
-                            <p class="text-xs text-gray-500">{{ $row['assignment']->due_at ? 'Due ' . $row['assignment']->due_at->format('M j, g:i A') : 'No deadline' }} · {{ $row['assignment']->max_marks }} marks</p>
+                            <p class="text-xs text-gray-500">{{ $row['assignment']->due_at ? 'Due ' . \App\Support\Regional::format($row['assignment']->due_at, 'M j, g:i A') : 'No deadline' }} · {{ $row['assignment']->max_marks }} marks</p>
                         </td>
                         <td class="px-4 py-3 text-right tabular-nums text-gray-700">{{ $row['submitted'] }}</td>
                         <td class="px-4 py-3 text-right tabular-nums {{ $row['missing'] && $row['assignment']->isPastDue() ? 'text-red-700 font-semibold' : 'text-gray-700' }}">{{ $row['missing'] }}</td>

@@ -36,7 +36,7 @@
 </head>
 <body>
     <div class="footer">
-        {{ $organization?->name ?? config('app.name') }} · {{ $doc['title'] ?? 'Report' }} · generated {{ now()->format('M j, Y g:i A') }}
+        {{ $organization?->name ?? config('app.name') }} · {{ $doc['title'] ?? 'Report' }} · generated {{ \App\Support\Regional::format(now(), 'M j, Y g:i A') }}
         <span style="float: right;">Page <span class="page"></span></span>
     </div>
 

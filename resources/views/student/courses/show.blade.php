@@ -73,6 +73,12 @@
                     @endif
                     @endif
 
+                    @if($course->forum_enabled)
+                    <a href="{{ route('forum.index', $course) }}" class="mt-3 block text-center px-5 py-3 bg-white border border-gray-300 text-gray-700 rounded-lg font-semibold hover:bg-gray-50">
+                        Course discussion
+                    </a>
+                    @endif
+
                     @if($certificate)
                     <a href="{{ route('student.certificates.show', $certificate) }}" class="mt-3 block text-center px-5 py-3 bg-white border border-amber-300 text-amber-800 rounded-lg font-semibold hover:bg-amber-50">
                         View certificate
@@ -155,7 +161,7 @@
                             @endif
                             <span class="flex-1 text-sm {{ $open ? 'text-gray-800' : '' }}">{{ $lesson->title }}</span>
                             @if($lesson->is_free && ! $enrolled)<span class="text-xs font-medium text-green-700 bg-green-50 px-2 py-0.5 rounded-full">Free preview</span>@endif
-                            @if($lesson->isAssignment() && $lesson->assignment?->is_published && $lesson->assignment->due_at)<span class="text-xs {{ ! $done && $lesson->assignment->isPastDue() ? 'text-red-600' : 'text-gray-400' }}">Due {{ $lesson->assignment->due_at->format('M j') }}</span>@endif
+                            @if($lesson->isAssignment() && $lesson->assignment?->is_published && $lesson->assignment->due_at)<span class="text-xs {{ ! $done && $lesson->assignment->isPastDue() ? 'text-red-600' : 'text-gray-400' }}">Due {{ \App\Support\Regional::format($lesson->assignment->due_at, 'M j') }}</span>@endif
                             @if($lesson->duration_minutes)<span class="text-xs text-gray-400">{{ $lesson->formatted_duration }}</span>@endif
                             @unless($open)
                                 <svg class="w-4 h-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>

@@ -122,7 +122,7 @@
                             @endif
                         </td>
                         <td class="px-4 py-3 text-gray-500 whitespace-nowrap">
-                            {{ $file->created_at?->format('M j, Y') }}
+                            {{ \App\Support\Regional::format($file->created_at, 'M j, Y') }}
                             @if($file->uploader)<span class="block text-xs">{{ $file->uploader->name }}</span>@endif
                         </td>
                     </tr>

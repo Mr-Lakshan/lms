@@ -117,6 +117,11 @@
         </div>
     </div>
 
+    <!-- Language & region -->
+    <div class="bg-white rounded-lg shadow-sm p-6">
+        @include('partials.regional-preferences-form')
+    </div>
+
     <!-- Certificates -->
     <div class="bg-white rounded-lg shadow-sm p-6">
         <h3 class="text-lg font-semibold text-gray-900">Certificates</h3>
@@ -128,7 +133,7 @@
             <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                     <p class="font-medium text-gray-900">{{ $certificate->course_title }}</p>
-                    <p class="text-xs text-gray-500">{{ $certificate->issued_at->format('M j, Y') }} · {{ $certificate->certificate_number }}</p>
+                    <p class="text-xs text-gray-500">{{ \App\Support\Regional::format($certificate->issued_at, 'M j, Y') }} · {{ $certificate->certificate_number }}</p>
                 </div>
                 <div class="flex gap-3 text-sm">
                     <a href="{{ route('student.certificates.show', $certificate) }}" class="text-primary-600 hover:underline">View</a>

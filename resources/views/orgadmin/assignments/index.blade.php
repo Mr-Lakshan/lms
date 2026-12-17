@@ -88,7 +88,7 @@
                             <div class="text-xs text-gray-500">{{ $submission->assignment->course->title }}</div>
                         </td>
                         <td class="px-4 py-3 whitespace-nowrap">
-                            <div class="text-gray-700">{{ $submission->submitted_at?->format('M j, g:i A') }}</div>
+                            <div class="text-gray-700">{{ \App\Support\Regional::format($submission->submitted_at, 'M j, g:i A') }}</div>
                             <div class="text-xs text-gray-500">
                                 @if($submission->is_late)<span class="text-red-600 font-medium">Late</span> · @endif
                                 @if($submission->attempt > 1)Attempt {{ $submission->attempt }}@else{{ $submission->submitted_at?->diffForHumans() }}@endif
@@ -122,7 +122,7 @@
     <div class="bg-white rounded-lg shadow-sm overflow-hidden">
         <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
             <h3 class="font-semibold text-gray-900">Not submitted yet ({{ $missing->count() }})</h3>
-            @if($selected->due_at)<span class="text-sm {{ $selected->isPastDue() ? 'text-red-600' : 'text-gray-500' }}">Due {{ $selected->due_at->format('M j, g:i A') }}</span>@endif
+            @if($selected->due_at)<span class="text-sm {{ $selected->isPastDue() ? 'text-red-600' : 'text-gray-500' }}">Due {{ \App\Support\Regional::format($selected->due_at, 'M j, g:i A') }}</span>@endif
         </div>
         <ul class="divide-y divide-gray-100">
             @foreach($missing as $student)

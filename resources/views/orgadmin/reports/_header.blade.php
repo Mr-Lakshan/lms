@@ -15,9 +15,9 @@
             <h2 class="text-3xl font-bold text-gray-900">{{ $course->title }}</h2>
             <p class="mt-1 text-sm text-gray-600">
                 {{ ucfirst($course->status) }}@if($course->teacher) · {{ $course->teacher->name }}@endif
-                @if($range) · {{ $range['label'] }} <span class="text-gray-400">({{ $range['from']->format('M j') }} – {{ $range['to']->format('M j, Y') }})</span>@endif
+                @if($range) · {{ $range['label'] }} <span class="text-gray-400">({{ \App\Support\Regional::format($range['from'], 'M j') }} – {{ \App\Support\Regional::format($range['to'], 'M j, Y') }})</span>@endif
             </p>
-            <p class="print-only text-xs text-gray-500">{{ $active === 'students' ? 'Student progress' : 'Course performance' }} · printed {{ now()->format('M j, Y g:i A') }}</p>
+            <p class="print-only text-xs text-gray-500">{{ $active === 'students' ? 'Student progress' : 'Course performance' }} · printed {{ \App\Support\Regional::format(now(), 'M j, Y g:i A') }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('admin.courses.students', $course) }}" class="no-print px-4 py-2 border border-gray-300 bg-white text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50">Manage students</a>

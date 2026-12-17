@@ -17,13 +17,13 @@
             <h2 class="text-3xl font-bold text-gray-900 break-words">{{ $announcement->title }}</h2>
             <p class="mt-2 text-sm text-gray-600 flex flex-wrap items-center gap-2">
                 <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $announcement->audience_color }}">{{ $announcement->audience_label }}</span>
-                <span>by {{ $announcement->author->name ?? 'Staff' }} · {{ $announcement->created_at->format('M j, Y g:i A') }}</span>
+                <span>by {{ $announcement->author->name ?? 'Staff' }} · {{ \App\Support\Regional::format($announcement->created_at, 'M j, Y g:i A') }}</span>
                 @if($announcement->updated_at->gt($announcement->created_at->addMinute()))<span class="text-gray-400">· edited {{ $announcement->updated_at->diffForHumans() }}</span>@endif
                 @if($announcement->is_pinned)<span class="text-amber-700 font-medium">· pinned</span>@endif
             </p>
             @if($announcement->expires_at)
                 <p class="mt-1 text-sm {{ $announcement->isExpired() ? 'text-gray-500' : 'text-amber-700' }}">
-                    {{ $announcement->isExpired() ? 'Ended' : 'Shown until' }} {{ $announcement->expires_at->format('M j, Y g:i A') }}
+                    {{ $announcement->isExpired() ? 'Ended' : 'Shown until' }} {{ \App\Support\Regional::format($announcement->expires_at, 'M j, Y g:i A') }}
                 </p>
             @endif
         </div>
@@ -51,7 +51,7 @@
             ['Sent to', number_format($stats['total']), 'people right now'],
             ['Seen by', number_format($stats['read']), $stats['percent'] . '% of them'],
             ['Not seen yet', number_format($notReadTotal), 'people'],
-            ['Emailed', number_format($announcement->emailed_count), $announcement->emailed_at ? $announcement->emailed_at->format('M j, Y') : 'not emailed'],
+            ['Emailed', number_format($announcement->emailed_count), $announcement->emailed_at ? \App\Support\Regional::format($announcement->emailed_at, 'M j, Y') : 'not emailed'],
         ] as [$label, $value, $hint])
         <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5">
             <p class="text-sm text-gray-500">{{ $label }}</p>

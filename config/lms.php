@@ -11,6 +11,33 @@
 
 return [
 
+    // Shown to users who need help (System Settings → General). Empty = not shown.
+    'support_email' => env('LMS_SUPPORT_EMAIL'),
+
+    // Platform defaults for dates and language (System Settings → Date & time / Language).
+    // Organizations and users can choose their own.
+    'display' => [
+        'timezone' => env('LMS_DISPLAY_TIMEZONE', env('APP_TIMEZONE', 'UTC')),
+        'date_format' => 'M j, Y',
+        'time_format' => 'g:i A',
+        'locale' => env('APP_LOCALE', 'en'),
+        'languages' => ['en'],
+    ],
+
+    // Fonts an organization can pick (Settings → Branding). Loaded from fonts.bunny.net.
+    'fonts' => [
+        'figtree' => ['name' => 'Figtree (default)', 'family' => 'Figtree', 'weights' => '400,500,600,700'],
+        'inter' => ['name' => 'Inter', 'family' => 'Inter', 'weights' => '400,500,600,700'],
+        'poppins' => ['name' => 'Poppins', 'family' => 'Poppins', 'weights' => '400,500,600,700'],
+        'roboto' => ['name' => 'Roboto', 'family' => 'Roboto', 'weights' => '400,500,700'],
+        'open-sans' => ['name' => 'Open Sans', 'family' => 'Open Sans', 'weights' => '400,500,600,700'],
+        'lato' => ['name' => 'Lato', 'family' => 'Lato', 'weights' => '400,700'],
+        'nunito' => ['name' => 'Nunito', 'family' => 'Nunito', 'weights' => '400,500,600,700'],
+        'montserrat' => ['name' => 'Montserrat', 'family' => 'Montserrat', 'weights' => '400,500,600,700'],
+        'merriweather' => ['name' => 'Merriweather (serif)', 'family' => 'Merriweather', 'weights' => '400,700', 'serif' => true],
+        'noto-sans' => ['name' => 'Noto Sans', 'family' => 'Noto Sans', 'weights' => '400,500,600,700'],
+    ],
+
     'uploads' => [
         'disk' => env('MEDIA_DISK', 'public'),
 

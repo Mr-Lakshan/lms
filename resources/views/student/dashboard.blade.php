@@ -110,7 +110,7 @@
                         @elseif($assignment->isPastDue())
                             <span class="text-xs font-semibold text-red-700 flex-shrink-0">Overdue</span>
                         @elseif($assignment->due_at)
-                            <span class="text-xs font-semibold flex-shrink-0 {{ $assignment->due_at->lt(now()->addDays(2)) ? 'text-amber-700' : 'text-gray-500' }}">Due {{ $assignment->due_at->format('M j') }}</span>
+                            <span class="text-xs font-semibold flex-shrink-0 {{ $assignment->due_at->lt(now()->addDays(2)) ? 'text-amber-700' : 'text-gray-500' }}">Due {{ \App\Support\Regional::format($assignment->due_at, 'M j') }}</span>
                         @else
                             <span class="text-xs font-semibold text-gray-500 flex-shrink-0">To do</span>
                         @endif
@@ -182,7 +182,7 @@
                     </div>
                     <div class="min-w-0">
                         <p class="text-sm font-medium text-gray-900 truncate">{{ $certificate->course_title }}</p>
-                        <p class="text-xs text-gray-500">{{ $certificate->issued_at->format('M j, Y') }}</p>
+                        <p class="text-xs text-gray-500">{{ \App\Support\Regional::format($certificate->issued_at, 'M j, Y') }}</p>
                     </div>
                 </a>
                 @empty

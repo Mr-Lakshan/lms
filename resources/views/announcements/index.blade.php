@@ -86,13 +86,13 @@
                             <span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-xs font-semibold {{ $a->audience_color }}">{{ $a->audience_label }}</span>
                         </td>
                         <td class="px-4 py-4 whitespace-nowrap">
-                            <p class="text-gray-700">{{ $a->created_at->format('M j, Y') }}</p>
+                            <p class="text-gray-700">{{ \App\Support\Regional::format($a->created_at, 'M j, Y') }}</p>
                             <p class="text-xs text-gray-500">
                                 {{ $a->author->name ?? 'Staff' }}
                                 @if($a->emailed_count) · emailed {{ $a->emailed_count }} @endif
                             </p>
                             @if($a->expires_at)
-                                <p class="text-xs {{ $a->isExpired() ? 'text-gray-500' : 'text-amber-700' }}">{{ $a->isExpired() ? 'Ended' : 'Until' }} {{ $a->expires_at->format('M j, Y') }}</p>
+                                <p class="text-xs {{ $a->isExpired() ? 'text-gray-500' : 'text-amber-700' }}">{{ $a->isExpired() ? 'Ended' : 'Until' }} {{ \App\Support\Regional::format($a->expires_at, 'M j, Y') }}</p>
                             @endif
                         </td>
                         <td class="px-4 py-4">

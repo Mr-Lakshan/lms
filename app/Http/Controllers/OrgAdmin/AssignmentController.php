@@ -57,6 +57,7 @@ class AssignmentController extends Controller
 
         $maxFileKb = (int) config('lms.assignments.max_file_kb');
 
+        \App\Support\Regional::convertRequestInputs($request, ['due_at', 'late_until']);
         $data = $request->validate([
             'title' => 'required|string|min:3|max:255',
             'instructions' => 'nullable|string|max:20000',

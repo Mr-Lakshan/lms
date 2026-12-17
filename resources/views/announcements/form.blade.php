@@ -78,7 +78,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
                 <label for="expires_at" class="block text-sm font-medium text-gray-700 mb-1">Show until <span class="text-gray-400 font-normal">(optional)</span></label>
-                <input type="datetime-local" id="expires_at" name="expires_at" value="{{ old('expires_at', $announcement->expires_at && ! $announcement->isExpired() ? $announcement->expires_at->format('Y-m-d\TH:i') : '') }}" class="{{ $input }}">
+                <input type="datetime-local" id="expires_at" name="expires_at" value="{{ \App\Support\Regional::input(old('expires_at', $announcement->expires_at && ! $announcement->isExpired() ? $announcement->expires_at : null)) }}" class="{{ $input }}">
                 <p class="mt-1 text-xs text-gray-500">After this it moves to the history. Empty = stays up.</p>
             </div>
             <div class="space-y-3 sm:pt-6">
@@ -93,7 +93,7 @@
         </div>
 
         @if($editing && $announcement->emailed_count)
-            <p class="text-xs text-gray-500">Already emailed to {{ $announcement->emailed_count }} {{ \Illuminate\Support\Str::plural('person', $announcement->emailed_count) }} on {{ $announcement->emailed_at?->format('M j, Y') }}.</p>
+            <p class="text-xs text-gray-500">Already emailed to {{ $announcement->emailed_count }} {{ \Illuminate\Support\Str::plural('person', $announcement->emailed_count) }} on {{ \App\Support\Regional::format($announcement->emailed_at, 'M j, Y') }}.</p>
         @endif
 
         <div class="flex flex-wrap justify-end gap-3 pt-2">

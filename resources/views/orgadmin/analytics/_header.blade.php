@@ -12,9 +12,9 @@
             <h2 class="text-3xl font-bold text-gray-900">Analytics</h2>
             <p class="mt-1 text-sm text-gray-600">
                 {{ $organization->name }} · {{ $range['label'] }}
-                <span class="text-gray-400">({{ $range['from']->format('M j, Y') }} – {{ $range['to']->format('M j, Y') }}, by {{ $range['granularity'] }})</span>
+                <span class="text-gray-400">({{ \App\Support\Regional::format($range['from'], 'M j, Y') }} – {{ \App\Support\Regional::format($range['to'], 'M j, Y') }}, by {{ $range['granularity'] }})</span>
             </p>
-            <p class="print-only text-xs text-gray-500">{{ $tabs[$tab] }} · printed {{ now()->format('M j, Y g:i A') }}</p>
+            <p class="print-only text-xs text-gray-500">{{ $tabs[$tab] }} · printed {{ \App\Support\Regional::format(now(), 'M j, Y g:i A') }}</p>
         </div>
         <div class="flex flex-wrap gap-2 self-start md:self-auto">
         <a href="{{ route('admin.reports.index') }}" class="no-print inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50">Course reports</a>

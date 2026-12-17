@@ -11,8 +11,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-              $middleware->alias([
+        $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,
+        ]);
+
+        // Phase 12: organization custom domains, then language for the request.
+        $middleware->web(append: [
+            \App\Http\Middleware\ResolveOrganizationDomain::class,
+            \App\Http\Middleware\ApplyRegionalSettings::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

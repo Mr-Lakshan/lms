@@ -27,9 +27,9 @@
                     @if($submission->attempt > 1) · attempt {{ $submission->attempt }} @endif
                 </p>
                 <p class="mt-1 text-sm text-gray-600">
-                    Submitted {{ $submission->submitted_at?->format('M j, Y g:i A') }}
+                    Submitted {{ \App\Support\Regional::format($submission->submitted_at, 'M j, Y g:i A') }}
                     @if($assignment->due_at)
-                        · due {{ $assignment->due_at->format('M j, Y g:i A') }}
+                        · due {{ \App\Support\Regional::format($assignment->due_at, 'M j, Y g:i A') }}
                     @endif
                     @if($submission->is_late)
                         <span class="ml-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700">

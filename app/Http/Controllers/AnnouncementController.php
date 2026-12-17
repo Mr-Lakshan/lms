@@ -241,6 +241,7 @@ class AnnouncementController extends Controller
             ?: ($request->filled('course_id') || ! $user->isOrgAdmin() ? 'course' : 'students');
         $request->merge(['audience' => $audience]);
 
+        \App\Support\Regional::convertRequestInputs($request, ['expires_at']);
         $validated = $request->validate([
             'audience' => ['required', Rule::in(array_keys($this->audiencesFor($user)))],
             'course_id' => ['nullable', 'required_if:audience,course', 'integer', Rule::in($manageable)],

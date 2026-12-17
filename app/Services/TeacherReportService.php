@@ -486,7 +486,7 @@ class TeacherReportService extends AnalyticsService
         $pdfRows = $d['rows']->map(fn ($r) => [
             $r['name'], ucfirst($r['status']), $r['progress'], $r['lessons_done'] . '/' . $r['lessons_total'], self::minutes($r['seconds']),
             $r['quiz_avg'], $r['quizzes_passed'] . '/' . $r['quizzes_total'], $r['assignments_submitted'] . '/' . $r['assignments_total'], $r['assignment_avg'],
-            $r['last_active']?->format('M j, Y') ?? 'Not started', $r['certificate'] ? 'Yes' : '',
+            \App\Support\Regional::format($r['last_active'], 'M j, Y') ?? 'Not started', $r['certificate'] ? 'Yes' : '',
         ])->all();
 
         return [

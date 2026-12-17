@@ -77,7 +77,7 @@
                             <p class="text-xs text-gray-500">{{ $attempt->quiz?->course?->title }} · attempt #{{ $attempt->attempt_number }}</p>
                         </td>
                         <td class="px-4 py-3 text-gray-600 whitespace-nowrap">
-                            {{ $attempt->completed_at?->format('M j, Y g:i A') ?? 'Started ' . $attempt->started_at?->diffForHumans() }}
+                            {{ \App\Support\Regional::format($attempt->completed_at, 'M j, Y g:i A') ?? 'Started ' . $attempt->started_at?->diffForHumans() }}
                         </td>
                         <td class="px-4 py-3 text-right font-semibold text-gray-900 whitespace-nowrap">
                             @if($attempt->isInProgress()) — @else {{ $attempt->score }}/{{ $attempt->max_score }} <span class="text-gray-500 font-normal">({{ rtrim(rtrim(number_format((float) $attempt->percentage, 1), '0'), '.') }}%)</span> @endif

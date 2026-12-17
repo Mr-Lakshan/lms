@@ -70,7 +70,7 @@
                         {{ ucfirst(str_replace('_', ' ', $user->role)) }}
                     </span>
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-white bg-opacity-20 text-white">
-                        Member since {{ $user->created_at->format('M Y') }}
+                        Member since {{ \App\Support\Regional::format($user->created_at, 'M Y') }}
                     </span>
                 </div>
             </div>

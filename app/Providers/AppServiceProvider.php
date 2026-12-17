@@ -12,7 +12,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(\App\Services\PlatformSettings::class);
     }
 
     /**
@@ -20,6 +20,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // System Settings (super admin) override config/*.php values.
+        $this->app->make(\App\Services\PlatformSettings::class)->apply();
+
+        // Dates in the viewer's timezone and chosen format (see App\Support\Regional).
+        \Illuminate\Support\Facades\Blade::directive('date', fn ($e) => "<?php echo e(\\App\\Support\\Regional::date({$e})); ?>");
+        \Illuminate\Support\Facades\Blade::directive('datetime', fn ($e) => "<?php echo e(\\App\\Support\\Regional::datetime({$e})); ?>");
+        \Illuminate\Support\Facades\Blade::directive('time', fn ($e) => "<?php echo e(\\App\\Support\\Regional::time({$e})); ?>");
+
         // Bell in the top bar: unread count + latest notifications.
         View::composer('partials.notification-bell', function ($view) {
             $user = auth()->user();

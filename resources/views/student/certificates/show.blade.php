@@ -18,7 +18,7 @@
             <p class="mt-2 text-3xl font-bold text-gray-900">{{ $certificate->student_name }}</p>
             <p class="mt-4 text-sm text-gray-500">has successfully completed the course</p>
             <p class="mt-2 text-2xl font-semibold text-gray-900">{{ $certificate->course_title }}</p>
-            <p class="mt-6 text-sm text-gray-600">{{ $certificate->organization_name }} · {{ $certificate->issued_at->format('F j, Y') }}</p>
+            <p class="mt-6 text-sm text-gray-600">{{ $certificate->organization_name }} · {{ \App\Support\Regional::format($certificate->issued_at, 'F j, Y') }}</p>
             <p class="mt-4 text-xs text-gray-400">Certificate no. {{ $certificate->certificate_number }}</p>
         </div>
     </div>

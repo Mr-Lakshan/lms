@@ -21,7 +21,7 @@
             <div class="p-6 bg-gradient-to-br from-amber-50 to-white border-b border-amber-100">
                 <p class="text-xs font-semibold uppercase tracking-wide text-amber-700">Certificate of Completion</p>
                 <p class="mt-2 text-lg font-bold text-gray-900">{{ $certificate->course_title }}</p>
-                <p class="mt-1 text-xs text-gray-500">Issued {{ $certificate->issued_at->format('F j, Y') }}</p>
+                <p class="mt-1 text-xs text-gray-500">Issued {{ \App\Support\Regional::format($certificate->issued_at, 'F j, Y') }}</p>
             </div>
             <div class="p-5 flex-1 flex flex-col">
                 <p class="text-xs text-gray-500">No. {{ $certificate->certificate_number }}</p>

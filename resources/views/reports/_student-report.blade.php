@@ -26,7 +26,7 @@
                 {{ $staffView ? $student->email : 'Your courses, quiz results, time spent and certificates.' }}
                 @if($staffView && ! auth()->user()->isOrgAdmin())<span class="text-gray-400">· showing the courses you teach</span>@endif
             </p>
-            <p class="print-only text-xs text-gray-500">Learning report · {{ $student->name }} · printed {{ now()->format('M j, Y g:i A') }}</p>
+            <p class="print-only text-xs text-gray-500">Learning report · {{ $student->name }} · printed {{ \App\Support\Regional::format(now(), 'M j, Y g:i A') }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
             @if($staffView)
@@ -174,7 +174,7 @@
                                 </span>
                             @endif
                         </td>
-                        <td class="px-4 py-3 text-gray-600 whitespace-nowrap">{{ $q['last_at']?->format('M j, Y') }}</td>
+                        <td class="px-4 py-3 text-gray-600 whitespace-nowrap">{{ \App\Support\Regional::format($q['last_at'], 'M j, Y') }}</td>
                     </tr>
                     @endforeach
                 </tbody>
@@ -196,7 +196,7 @@
             <li class="px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div class="min-w-0">
                     <p class="font-medium text-gray-900 truncate">{{ $a->assignment?->title }}</p>
-                    <p class="text-xs text-gray-500">{{ $a->assignment?->course?->title }} · submitted {{ $a->submitted_at?->format('M j, Y') }}@if($a->is_late) · <span class="text-red-600">late</span>@endif</p>
+                    <p class="text-xs text-gray-500">{{ $a->assignment?->course?->title }} · submitted {{ \App\Support\Regional::format($a->submitted_at, 'M j, Y') }}@if($a->is_late) · <span class="text-red-600">late</span>@endif</p>
                 </div>
                 <div class="flex items-center gap-3 shrink-0">
                     <span class="px-2.5 py-1 rounded-full text-xs font-semibold {{ $a->status_color }}">{{ $a->status_label }}</span>
@@ -219,7 +219,7 @@
             <li class="px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div class="min-w-0">
                     <p class="font-medium text-gray-900">{{ $cert->course?->title }}</p>
-                    <p class="text-xs text-gray-500">{{ $cert->certificate_number }} · issued {{ $cert->issued_at?->format('M j, Y') }}@if($cert->score !== null) · score {{ $pct($cert->score) }}@endif</p>
+                    <p class="text-xs text-gray-500">{{ $cert->certificate_number }} · issued {{ \App\Support\Regional::format($cert->issued_at, 'M j, Y') }}@if($cert->score !== null) · score {{ $pct($cert->score) }}@endif</p>
                 </div>
                 @unless($staffView)
                 <div class="no-print flex gap-3 text-sm">

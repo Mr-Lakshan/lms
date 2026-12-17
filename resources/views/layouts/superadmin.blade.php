@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Super Admin Dashboard') - LMS</title>
+    <title>@yield('title', 'Super Admin Dashboard') - {{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
@@ -32,6 +32,10 @@
                                 class="inline-flex items-center px-1 pt-1 border-b-2 {{ request()->routeIs('superadmin.organizations.*') ? 'border-primary-600 text-gray-900' : 'border-transparent text-gray-500 hover:text-primary-600 hover:border-primary-300' }} text-sm font-medium transition duration-150">
                                 Organizations
                             </a>
+                            <a href="{{ route('superadmin.settings.index') }}"
+                                class="inline-flex items-center px-1 pt-1 border-b-2 {{ request()->routeIs('superadmin.settings.*') ? 'border-primary-600 text-gray-900' : 'border-transparent text-gray-500 hover:text-primary-600 hover:border-primary-300' }} text-sm font-medium transition duration-150">
+                                System Settings
+                            </a>
                         </div>
                     </div>
 
@@ -43,7 +47,7 @@
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
                                     <button type="submit" class="text-sm text-gray-500 hover:text-primary-600 transition duration-150">
-                                        Logout
+                                        {{ __('Log Out') }}
                                     </button>
                                 </form>
                             </div>

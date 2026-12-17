@@ -179,7 +179,7 @@
                                             {{ $lesson->assignment->is_published ? 'Assignment published' : 'Assignment draft' }}
                                         </span>
                                         @if($lesson->assignment->due_at)
-                                        <span>• due {{ $lesson->assignment->due_at->format('M j') }}</span>
+                                        <span>• due {{ \App\Support\Regional::format($lesson->assignment->due_at, 'M j') }}</span>
                                         @endif
                                         @else
                                         <span class="px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full text-xs">Not set up yet</span>

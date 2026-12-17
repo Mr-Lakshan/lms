@@ -39,6 +39,12 @@
                     </div>
                     <span class="text-xs font-semibold text-gray-700">{{ $pct }}%</span>
                 </div>
+                @if($course->forum_enabled)
+                <a href="{{ route('forum.index', $course) }}" class="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-primary-700 hover:underline">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a2 2 0 01-2-2v-1m10-7V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l4-4h4a2 2 0 002-2z"/></svg>
+                    Ask in the course discussion
+                </a>
+                @endif
                 <p class="mt-1 text-xs text-gray-500">{{ $doneCount }} of {{ $total }} done</p>
                 @endunless
                 <button type="button" class="mt-3 lg:hidden text-sm font-medium text-primary-600" @click="outline = !outline"

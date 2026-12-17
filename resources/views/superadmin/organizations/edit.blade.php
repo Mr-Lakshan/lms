@@ -92,7 +92,7 @@
                     </div>
                     <div>
                         <span class="text-gray-500">Created:</span>
-                        <span class="ml-2 font-medium text-gray-900">{{ $organization->created_at->format('M d, Y')
+                        <span class="ml-2 font-medium text-gray-900">{{ \App\Support\Regional::format($organization->created_at, 'M d, Y')
                             }}</span>
                     </div>
                 </div>

@@ -53,7 +53,7 @@
         {{-- What was handed in --}}
         @if($submission)
             <div class="text-sm text-gray-600">
-                Submitted {{ $submission->submitted_at?->format('M j, Y g:i A') }}
+                Submitted {{ \App\Support\Regional::format($submission->submitted_at, 'M j, Y g:i A') }}
                 @if($submission->is_late)<span class="ml-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700">Late</span>@endif
                 @if($submission->attempt > 1) · attempt {{ $submission->attempt }} @endif
             </div>

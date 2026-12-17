@@ -1,13 +1,21 @@
 {{--
-    Applies the organization's brand colours (Settings → Branding) on top of the
-    default Tailwind palette. Only rendered when a custom colour has been saved.
+    Applies the organization's brand colours and font (Settings → Branding) on top of the
+    default Tailwind palette. Renders nothing when the defaults are in use.
 --}}
 @php
-    $brandOrg = $organization ?? auth()->user()?->organization;
+    $brandOrg = $organization ?? auth()->user()?->organization ?? ($domainOrganization ?? null);
+    $fonts = config('lms.fonts', []);
+    $brandFont = $brandOrg && $brandOrg->font_family && $brandOrg->font_family !== 'figtree' ? ($fonts[$brandOrg->font_family] ?? null) : null;
     $hex = '/^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/';
     $brandPrimary = $brandOrg && preg_match($hex, (string) $brandOrg->primary_color) ? $brandOrg->primary_color : null;
     $brandSecondary = $brandOrg && preg_match($hex, (string) $brandOrg->secondary_color) ? $brandOrg->secondary_color : null;
 @endphp
+@if($brandFont)
+<link href="https://fonts.bunny.net/css?family={{ \Illuminate\Support\Str::slug($brandFont['family']) }}:{{ $brandFont['weights'] }}&display=swap" rel="stylesheet" />
+<style>
+    body, .font-sans { font-family: '{{ $brandFont['family'] }}', {{ ! empty($brandFont['serif']) ? 'ui-serif, Georgia, serif' : 'ui-sans-serif, system-ui, sans-serif' }} !important; }
+</style>
+@endif
 @if($brandPrimary || $brandSecondary)
 <style>
     :root {

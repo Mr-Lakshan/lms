@@ -6,7 +6,7 @@
     @foreach($links as $link)
     <a href="{{ route($link['route']) }}"
         class="inline-flex items-center px-1 pt-1 border-b-2 {{ request()->routeIs($link['match']) ? 'border-primary-600 text-gray-900' : 'border-transparent text-gray-500 hover:text-primary-600 hover:border-primary-300' }} text-sm font-medium transition duration-150 whitespace-nowrap">
-        {{ $link['label'] }}
+        {{ __($link['label']) }}
         @if(! empty($link['badge']))
             <span class="ml-1.5 min-w-[1.25rem] px-1.5 py-0.5 rounded-full bg-primary-600 text-white text-[10px] font-bold leading-none text-center">{{ $link['badge'] > 99 ? '99+' : $link['badge'] }}</span>
         @endif
@@ -18,7 +18,7 @@
             @foreach($links as $link)
             <a href="{{ route($link['route']) }}"
                 class="py-3 border-b-2 {{ request()->routeIs($link['match']) ? 'border-primary-600 text-gray-900' : 'border-transparent text-gray-500' }}">
-                {{ $link['label'] }}@if(! empty($link['badge'])) <span class="ml-1 px-1.5 py-0.5 rounded-full bg-primary-600 text-white text-[10px] font-bold">{{ $link['badge'] }}</span>@endif
+                {{ __($link['label']) }}@if(! empty($link['badge'])) <span class="ml-1 px-1.5 py-0.5 rounded-full bg-primary-600 text-white text-[10px] font-bold">{{ $link['badge'] }}</span>@endif
             </a>
             @endforeach
         </div>

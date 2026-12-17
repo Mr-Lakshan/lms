@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
     <meta charset="UTF-8">
@@ -20,6 +20,7 @@
             ['route' => 'student.assignments.index', 'match' => 'student.assignments.*', 'label' => 'Assignments', 'badge' => $navUser->assignmentsToDoCount()],
             ['route' => 'student.reports.index', 'match' => ['student.reports.*', 'quizzes.history'], 'label' => 'My Progress'],
             ['route' => 'student.certificates.index', 'match' => 'student.certificates.*', 'label' => 'Certificates'],
+            ['route' => 'forum.overview', 'match' => 'forum.*', 'label' => 'Discussions'],
             ['route' => 'messages.index', 'match' => 'messages.*', 'label' => 'Messages', 'badge' => $navUser->unreadConversationsCount()],
         ];
     @endphp
@@ -38,14 +39,15 @@
                             </a>
                         </div>
 
-                        <div class="hidden space-x-6 sm:-my-px sm:ml-10 lg:flex">
+                        <div class="hidden space-x-5 sm:-my-px sm:ml-8 xl:flex">
                             @include('partials.panel-nav', ['links' => $navLinks, 'variant' => 'desktop'])
                         </div>
                     </div>
 
-                    <div class="flex items-center ml-4">
+                    <div class="flex items-center ml-6 shrink-0">
+                        @include('partials.notification-bell')
                         <div class="mr-3 text-right hidden sm:block">
-                            <div class="text-sm font-medium text-gray-900">{{ $navUser->name }}</div>
+                            <div class="text-sm font-medium text-gray-900 whitespace-nowrap">{{ $navUser->name }}</div>
                             <div class="text-xs text-gray-500">Student</div>
                         </div>
 
@@ -66,14 +68,15 @@
                             <div x-show="open" @click.away="open = false" x-cloak
                                 class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
                                 <a href="{{ route('student.profile') }}"
-                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-cream-100 hover:text-primary-600 transition duration-150">My Profile</a>
+                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-cream-100 hover:text-primary-600 transition duration-150">{{ __('My Profile') }}</a>
+                                <a href="{{ route('notifications.preferences') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-cream-100 hover:text-primary-600 transition duration-150">{{ __('Notification settings') }}</a>
                                 <a href="{{ route('student.certificates.index') }}"
-                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-cream-100 hover:text-primary-600 transition duration-150">Certificates</a>
+                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-cream-100 hover:text-primary-600 transition duration-150">{{ __('Certificates') }}</a>
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
                                     <button type="submit"
                                         class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-cream-100 hover:text-primary-600 transition duration-150">
-                                        Logout
+                                        {{ __('Log Out') }}
                                     </button>
                                 </form>
                             </div>
@@ -83,7 +86,7 @@
             </div>
 
             <!-- Mobile navigation -->
-            @include('partials.panel-nav', ['links' => $navLinks, 'variant' => 'mobile'])
+            @include('partials.panel-nav', ['links' => $navLinks, 'variant' => 'mobile', 'wide' => true])
         </nav>
 
         <main class="@yield('main_class', 'py-10')">

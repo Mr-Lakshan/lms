@@ -76,7 +76,7 @@
                             @endif
                             <p class="text-xs text-gray-500">{{ $enrollment->user->email ?? '' }}</p>
                         </td>
-                        <td class="px-4 py-3 text-gray-600 whitespace-nowrap">{{ optional($enrollment->enrolled_at)->format('M j, Y') }}</td>
+                        <td class="px-4 py-3 text-gray-600 whitespace-nowrap">{{ \App\Support\Regional::format($enrollment->enrolled_at, 'M j, Y') }}</td>
                         <td class="px-4 py-3 w-32">
                             <div class="h-1.5 bg-gray-100 rounded-full overflow-hidden">
                                 <div class="h-full bg-primary-600" style="width: {{ (float) $enrollment->progress_percentage }}%"></div>
@@ -258,7 +258,7 @@
                         <td class="px-4 py-3">
                             <p class="font-medium text-gray-900">{{ $row['assignment']->title }}</p>
                             <p class="text-xs text-gray-500">
-                                {{ $row['assignment']->due_at ? 'Due ' . $row['assignment']->due_at->format('M j, g:i A') : 'No deadline' }}
+                                {{ $row['assignment']->due_at ? 'Due ' . \App\Support\Regional::format($row['assignment']->due_at, 'M j, g:i A') : 'No deadline' }}
                                 · {{ $row['assignment']->max_marks }} marks{{ $row['assignment']->is_published ? '' : ' · draft' }}
                             </p>
                         </td>

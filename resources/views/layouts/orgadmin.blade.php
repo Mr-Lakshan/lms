@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
     <meta charset="UTF-8">
@@ -41,16 +41,17 @@
                         </div>
 
                         <!-- Navigation Links -->
-                        <div class="hidden space-x-6 sm:-my-px sm:ml-10 xl:flex">
+                        <div class="hidden space-x-5 sm:-my-px sm:ml-8 xl:flex">
                             @include('partials.panel-nav', ['links' => $panelNavLinks, 'variant' => 'desktop'])
                         </div>
                     </div>
 
                     <!-- Right Side -->
-                    <div class="flex items-center ml-4 sm:ml-6">
+                    <div class="flex items-center ml-4 sm:ml-6 shrink-0">
+                        @include('partials.notification-bell')
                         <!-- Organization Info -->
-                        <div class="mr-4 text-right hidden sm:block">
-                            <div class="text-sm font-medium text-gray-900">{{ auth()->user()->name }}</div>
+                        <div class="mr-4 text-right hidden sm:block xl:hidden 2xl:block">
+                            <div class="text-sm font-medium text-gray-900 whitespace-nowrap">{{ auth()->user()->name }}</div>
                             <div class="text-xs text-gray-500">{{ ucfirst(str_replace('_', ' ', auth()->user()->role))
                                 }}</div>
                         </div>
@@ -74,12 +75,13 @@
                             <div x-show="open" @click.away="open = false"
                                 class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
                                 <a href="{{ route('profile.edit') }}"
-                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-cream-100 hover:text-primary-600 transition duration-150">Profile</a>
+                                    class="block px-4 py-2 text-sm text-gray-700 hover:bg-cream-100 hover:text-primary-600 transition duration-150">{{ __('Profile') }}</a>
+                                <a href="{{ route('notifications.preferences') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-cream-100 hover:text-primary-600 transition duration-150">{{ __('Notification settings') }}</a>
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
                                     <button type="submit"
                                         class="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-cream-100 hover:text-primary-600 transition duration-150">
-                                        Logout
+                                        {{ __('Log Out') }}
                                     </button>
                                 </form>
                             </div>

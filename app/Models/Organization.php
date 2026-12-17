@@ -41,6 +41,7 @@ class Organization extends Model
     protected $casts = [
         'license_expires_at' => 'datetime',
         'mail_password' => 'encrypted',
+        'custom_domain_verified_at' => 'datetime',
     ];
 
     /**

@@ -39,7 +39,7 @@
                     @elseif($soon)
                         <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Due {{ $a->due_at->diffForHumans() }}</span>
                     @endif
-                    <span class="text-sm text-gray-600 whitespace-nowrap">{{ $a->due_at ? 'Due ' . $a->due_at->format('M j, g:i A') : 'No deadline' }}</span>
+                    <span class="text-sm text-gray-600 whitespace-nowrap">{{ $a->due_at ? 'Due ' . \App\Support\Regional::format($a->due_at, 'M j, g:i A') : 'No deadline' }}</span>
                 </div>
             </a>
             @empty

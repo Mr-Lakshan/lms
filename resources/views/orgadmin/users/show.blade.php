@@ -79,7 +79,7 @@
                                 <svg class="flex-shrink-0 mr-2 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                                 </svg>
-                                Joined {{ $user->created_at->format('M d, Y') }}
+                                Joined {{ \App\Support\Regional::format($user->created_at, 'M d, Y') }}
                             </div>
                         </div>
                     </div>
@@ -189,12 +189,12 @@
 
                     <div>
                         <dt class="text-sm font-medium text-gray-500 mb-1">Member Since</dt>
-                        <dd class="text-sm text-gray-900">{{ $user->created_at->format('M d, Y h:i A') }}</dd>
+                        <dd class="text-sm text-gray-900">{{ \App\Support\Regional::format($user->created_at, 'M d, Y h:i A') }}</dd>
                     </div>
 
                     <div>
                         <dt class="text-sm font-medium text-gray-500 mb-1">Last Updated</dt>
-                        <dd class="text-sm text-gray-900">{{ $user->updated_at->format('M d, Y h:i A') }}</dd>
+                        <dd class="text-sm text-gray-900">{{ \App\Support\Regional::format($user->updated_at, 'M d, Y h:i A') }}</dd>
                     </div>
                 </dl>
             </div>
