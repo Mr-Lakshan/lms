@@ -56,7 +56,8 @@ class ProgressService
             $course->organization_id !== $user->organization_id => ['ok' => false, 'reason' => 'This course is not available to you.'],
             ! $course->isPublished() => ['ok' => false, 'reason' => 'This course is not open for enrollment.'],
             $existing && $existing->grantsAccess() => ['ok' => false, 'reason' => 'You are already enrolled in this course.'],
-            ! $course->isFree() => ['ok' => false, 'reason' => 'This is a paid course. Please ask your administrator to enroll you.'],
+            // Paid courses: buy it, or join through a plan (see PaymentService). Someone who paid and left may rejoin.
+            ! $course->isFree() && ! ($existing?->payment?->isPaid()) => ['ok' => false, 'paid' => true, 'reason' => 'This is a paid course.'],
             $course->isFull() => ['ok' => false, 'reason' => 'This course is full.'],
             default => ['ok' => true, 'reason' => null],
         };
@@ -308,6 +309,7 @@ class ProgressService
         $progress->last_viewed_at = now();
         $progress->completed_at ??= now();
         $progress->save();
+        $this->gamification()->award($user, 'lesson_completed', $lesson, $lesson->chapter->course_id);
 
         return $this->recalculate($enrollment);
     }
@@ -346,6 +348,12 @@ class ProgressService
             return;
         }
 
+        // Points: first pass of each quiz, plus a bonus for 100%.
+        $this->gamification()->award($user, 'quiz_passed', $quiz, $course->id);
+        if ((float) $attempt->percentage >= 100) {
+            $this->gamification()->award($user, 'quiz_perfect', $quiz, $course->id);
+        }
+
         if ($quiz->lesson_id) {
             $progress = LessonProgress::firstOrNew(['user_id' => $user->id, 'lesson_id' => $quiz->lesson_id]);
             $progress->enrollment_id = $enrollment->id;
@@ -353,6 +361,9 @@ class ProgressService
             $progress->last_viewed_at = now();
             $progress->completed_at ??= now();
             $progress->save();
+            if ($quiz->lesson) {
+                $this->gamification()->award($user, 'lesson_completed', $quiz->lesson, $course->id);
+            }
         }
 
         $this->recalculate($enrollment);
@@ -385,6 +396,9 @@ class ProgressService
             ? ($progress->completed_at ?? now())
             : null;
         $progress->save();
+        if ($progress->completed_at) {
+            $this->gamification()->award($user, 'lesson_completed', $lesson, $lesson->chapter->course_id);
+        }
 
         $this->recalculate($enrollment);
     }
@@ -411,12 +425,18 @@ class ProgressService
 
         $enrollment->progress_percentage = $percentage;
 
+        $justCompleted = false;
         if ($total > 0 && $done === $total && $enrollment->status === 'active') {
             $enrollment->status = 'completed';
             $enrollment->completed_at = now();
+            $justCompleted = true;
         }
 
         $enrollment->save();
+
+        if ($justCompleted) {
+            $this->gamification()->award($user, 'course_completed', $course, $course->id);
+        }
 
         if ($enrollment->status === 'completed' && config('lms.certificates.enabled', true)) {
             $this->certificates->issue($enrollment);
@@ -479,5 +499,10 @@ class ProgressService
         $minutes = intdiv($seconds % 3600, 60);
 
         return $hours ? "{$hours}h {$minutes}m" : "{$minutes}m";
+    }
+
+    private function gamification(): GamificationService
+    {
+        return app(GamificationService::class);
     }
 }

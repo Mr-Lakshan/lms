@@ -71,6 +71,27 @@ Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')
 Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')->group(function () {
     Route::get('/dashboard', [StudentDashboard::class, 'index'])->name('dashboard');
 
+    // Payments (Phase 13.3): buy courses and plans, billing
+    Route::controller(\App\Http\Controllers\Student\CheckoutController::class)->group(function () {
+        Route::post('/courses/{course}/buy', 'buyCourse')->middleware('throttle:10,1')->name('courses.buy');
+        Route::post('/courses/{course}/enroll-with-plan', 'enrollWithPlan')->name('courses.enroll-plan');
+        Route::get('/plans', 'plans')->name('plans');
+        Route::post('/plans/{plan}/buy', 'buyPlan')->middleware('throttle:10,1')->name('plans.buy');
+        Route::get('/billing', 'billing')->name('billing');
+        Route::get('/invoices/{invoice}', 'invoice')->name('invoices.download');
+    });
+
+    // Live classes (Phase 13.2)
+    Route::get('/live-classes', [\App\Http\Controllers\Student\LiveClassController::class, 'index'])->name('live-classes.index');
+    Route::get('/live-classes/{liveClass}', [\App\Http\Controllers\Student\LiveClassController::class, 'show'])->name('live-classes.show');
+    Route::post('/live-classes/{liveClass}/join', [\App\Http\Controllers\Student\LiveClassController::class, 'join'])->name('live-classes.join');
+
+    // Gamification: points, level, badges, rewards
+    Route::get('/achievements', [\App\Http\Controllers\Student\AchievementsController::class, 'index'])->name('achievements');
+    Route::get('/rewards', [\App\Http\Controllers\Student\AchievementsController::class, 'rewards'])->name('rewards');
+    Route::post('/rewards/{reward}/redeem', [\App\Http\Controllers\Student\AchievementsController::class, 'redeem'])
+        ->middleware('throttle:10,1')->name('rewards.redeem');
+
     // Course catalog, enrollment and learning
     Route::get('/courses', [StudentCourseController::class, 'catalog'])->name('courses.index');
     Route::get('/my-courses', [StudentCourseController::class, 'mine'])->name('courses.mine');
@@ -138,6 +159,42 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'role:org_admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+    // Payments (Phase 13.3)
+    Route::prefix('payments')->name('payments.')->controller(\App\Http\Controllers\OrgAdmin\PaymentController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/export', 'export')->name('export');
+        Route::post('/{payment}/refund', 'refund')->name('refund');
+        Route::get('/invoices/{invoice}', 'invoice')->name('invoice');
+        Route::get('/settings', 'settings')->name('settings');
+        Route::put('/settings', 'updateSettings')->name('settings.update');
+        Route::post('/settings/test', 'testConnection')->name('settings.test');
+        Route::get('/plans', 'plans')->name('plans');
+        Route::post('/plans', 'storePlan')->name('plans.store');
+        Route::put('/plans/{plan}', 'updatePlan')->name('plans.update');
+        Route::delete('/plans/{plan}', 'destroyPlan')->name('plans.destroy');
+    });
+
+    // Gamification (Settings → Gamification)
+    Route::prefix('gamification')->name('gamification.')->controller(\App\Http\Controllers\OrgAdmin\GamificationController::class)->group(function () {
+        Route::get('/', 'settings')->name('settings');
+        Route::put('/', 'updateSettings')->name('settings.update');
+        Route::get('/badges', 'badges')->name('badges');
+        Route::get('/badges/new', 'createBadge')->name('badges.create');
+        Route::post('/badges', 'storeBadge')->name('badges.store');
+        Route::get('/badges/{badge}/edit', 'editBadge')->name('badges.edit');
+        Route::put('/badges/{badge}', 'updateBadge')->name('badges.update');
+        Route::delete('/badges/{badge}', 'destroyBadge')->name('badges.destroy');
+        Route::post('/badges/{badge}/award', 'awardBadge')->name('badges.award');
+        Route::delete('/badges/{badge}/holders/{user}', 'revokeBadge')->name('badges.revoke');
+        Route::post('/points', 'adjustPoints')->name('points.adjust');
+        Route::get('/rewards', 'rewards')->name('rewards');
+        Route::post('/rewards', 'storeReward')->name('rewards.store');
+        Route::put('/rewards/{reward}', 'updateReward')->name('rewards.update');
+        Route::delete('/rewards/{reward}', 'destroyReward')->name('rewards.destroy');
+        Route::get('/requests', 'redemptions')->name('redemptions');
+        Route::post('/requests/{redemption}', 'handleRedemption')->name('redemptions.handle');
+    });
+
     // Analytics & reports
     Route::get('/analytics/{tab?}', [AnalyticsController::class, 'index'])
         ->whereIn('tab', ['overview', 'users', 'courses', 'enrollments', 'revenue'])->name('analytics');
@@ -171,6 +228,23 @@ Route::middleware(['auth', 'role:org_admin'])->prefix('admin')->name('admin.')->
 | (checked with Course::isManageableBy on every page and Livewire action).
 */
 Route::middleware(['auth', 'role:org_admin,teacher'])->prefix('admin')->name('admin.')->group(function () {
+    // Live classes (Phase 13.2)
+    Route::prefix('live-classes')->name('live-classes.')->controller(\App\Http\Controllers\OrgAdmin\LiveClassController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/new', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{liveClass}', 'show')->name('show');
+        Route::get('/{liveClass}/edit', 'edit')->name('edit');
+        Route::put('/{liveClass}', 'update')->name('update');
+        Route::delete('/{liveClass}', 'destroy')->name('destroy');
+        Route::post('/{liveClass}/cancel', 'cancel')->name('cancel');
+        Route::put('/{liveClass}/attendance', 'updateAttendance')->name('attendance.update');
+        Route::post('/{liveClass}/attendance/absent', 'markRestAbsent')->name('attendance.absent');
+        Route::get('/{liveClass}/attendance.csv', 'exportAttendance')->name('attendance.export');
+        Route::post('/{liveClass}/recording', 'storeRecording')->name('recording.store');
+        Route::delete('/{liveClass}/recording', 'destroyRecording')->name('recording.destroy');
+    });
+
     Route::get('/courses', fn () => view('orgadmin.courses.index'))->name('courses.index');
     Route::get('/courses/create', fn () => view('orgadmin.courses.create'))->name('courses.create');
 
@@ -254,6 +328,29 @@ Route::middleware(['auth', 'role:org_admin,teacher,student'])->prefix('notificat
     Route::delete('/read', [NotificationController::class, 'destroyRead'])->name('clear-read');
     Route::get('/{id}', [NotificationController::class, 'open'])->name('open');
 });
+
+// Paying (student's own payments)
+Route::middleware(['auth', 'role:student'])->prefix('payments/{payment}')->name('payments.')
+    ->controller(\App\Http\Controllers\Student\CheckoutController::class)->group(function () {
+        Route::get('/checkout', 'checkout')->name('checkout');
+        Route::post('/razorpay', 'razorpay')->name('razorpay');
+        Route::get('/return', 'return')->name('return');
+        Route::get('/cancel', 'cancel')->name('cancel');
+        Route::get('/done', 'done')->name('done');
+        Route::get('/status', 'status')->name('status');
+    });
+
+// Payment provider webhooks (no login; checked by signature). One URL per organization.
+Route::post('/webhooks/payments/{gateway}/{organization}', [\App\Http\Controllers\PaymentWebhookController::class, 'handle'])
+    ->whereIn('gateway', ['razorpay', 'stripe'])->middleware('throttle:120,1')->name('payments.webhook');
+
+// "Add to calendar" file for a live class (students of the course and its staff)
+Route::get('/live-classes/{liveClass}/calendar.ics', [\App\Http\Controllers\Student\LiveClassController::class, 'calendar'])
+    ->middleware(['auth', 'role:org_admin,teacher,student'])->name('live-classes.calendar');
+
+// Leaderboard (every role; students only when the organization shows it)
+Route::get('/leaderboard', [\App\Http\Controllers\LeaderboardController::class, 'index'])
+    ->middleware(['auth', 'role:org_admin,teacher,student'])->name('leaderboard');
 
 // Course discussion forums (every role; access checked in ForumAccess)
 Route::middleware(['auth', 'role:org_admin,teacher,student'])->prefix('forum')->name('forum.')->group(function () {

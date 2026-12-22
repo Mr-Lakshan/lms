@@ -74,6 +74,11 @@ class Course extends Model
     }
 
     /** Course-level quizzes only (e.g. a final exam) — not attached to a lesson. */
+    public function liveClasses()
+    {
+        return $this->hasMany(LiveClass::class);
+    }
+
     public function forumTopics()
     {
         return $this->hasMany(ForumTopic::class);
@@ -190,5 +195,10 @@ class Course extends Model
     public function isFull(): bool
     {
         return $this->max_students && $this->enrollments()->where('status', '!=', 'dropped')->count() >= $this->max_students;
+    }
+
+    public function subscriptionPlans()
+    {
+        return $this->belongsToMany(SubscriptionPlan::class, 'subscription_plan_course');
     }
 }

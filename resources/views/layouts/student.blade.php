@@ -20,6 +20,7 @@
             ['route' => 'student.assignments.index', 'match' => 'student.assignments.*', 'label' => 'Assignments', 'badge' => $navUser->assignmentsToDoCount()],
             ['route' => 'student.reports.index', 'match' => ['student.reports.*', 'quizzes.history'], 'label' => 'My Progress'],
             ['route' => 'student.certificates.index', 'match' => 'student.certificates.*', 'label' => 'Certificates'],
+            ['route' => 'student.live-classes.index', 'match' => 'student.live-classes.*', 'label' => 'Live Classes'],
             ['route' => 'forum.overview', 'match' => 'forum.*', 'label' => 'Discussions'],
             ['route' => 'messages.index', 'match' => 'messages.*', 'label' => 'Messages', 'badge' => $navUser->unreadConversationsCount()],
         ];
@@ -46,7 +47,7 @@
 
                     <div class="flex items-center ml-6 shrink-0">
                         @include('partials.notification-bell')
-                        <div class="mr-3 text-right hidden sm:block">
+                        <div class="mr-3 text-right hidden sm:block xl:hidden">
                             <div class="text-sm font-medium text-gray-900 whitespace-nowrap">{{ $navUser->name }}</div>
                             <div class="text-xs text-gray-500">Student</div>
                         </div>
@@ -67,8 +68,20 @@
 
                             <div x-show="open" @click.away="open = false" x-cloak
                                 class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+                                <div class="hidden xl:block px-4 py-2 border-b border-gray-100">
+                                    <p class="text-sm font-medium text-gray-900 truncate">{{ $navUser->name }}</p>
+                                    <p class="text-xs text-gray-500 truncate">{{ auth()->user()->email }}</p>
+                                </div>
                                 <a href="{{ route('student.profile') }}"
                                     class="block px-4 py-2 text-sm text-gray-700 hover:bg-cream-100 hover:text-primary-600 transition duration-150">{{ __('My Profile') }}</a>
+                                @if(auth()->user()->organization?->gamificationEnabled())
+                                <a href="{{ route('student.achievements') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-cream-100 hover:text-primary-600 transition duration-150">{{ __('Achievements') }}</a>
+                                <a href="{{ route('student.rewards') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-cream-100 hover:text-primary-600 transition duration-150">{{ __('Rewards') }}</a>
+                                @endif
+                                @if(auth()->user()->organization?->payment_gateway || auth()->user()->payments()->exists())
+                                <a href="{{ route('student.plans') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-cream-100 hover:text-primary-600 transition duration-150">{{ __('Plans') }}</a>
+                                <a href="{{ route('student.billing') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-cream-100 hover:text-primary-600 transition duration-150">{{ __('Payments & invoices') }}</a>
+                                @endif
                                 <a href="{{ route('notifications.preferences') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-cream-100 hover:text-primary-600 transition duration-150">{{ __('Notification settings') }}</a>
                                 <a href="{{ route('student.certificates.index') }}"
                                     class="block px-4 py-2 text-sm text-gray-700 hover:bg-cream-100 hover:text-primary-600 transition duration-150">{{ __('Certificates') }}</a>

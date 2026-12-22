@@ -9,3 +9,9 @@ Artisan::command('inspire', function () {
 
 // LMS: remind students about assignments due within 24 hours (needs the scheduler: `php artisan schedule:run` every minute via cron).
 \Illuminate\Support\Facades\Schedule::command('lms:assignment-reminders')->hourly()->withoutOverlapping();
+
+// LMS: remind students about live classes starting within the hour (needs the scheduler cron).
+\Illuminate\Support\Facades\Schedule::command('lms:live-class-reminders')->everyFiveMinutes()->withoutOverlapping();
+
+// LMS: remind students 3 days before their plan ends (needs the scheduler cron).
+\Illuminate\Support\Facades\Schedule::command('lms:subscription-reminders')->dailyAt('09:10')->withoutOverlapping();

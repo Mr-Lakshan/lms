@@ -13,6 +13,12 @@ class ApplyRegionalSettings
 {
     public function handle(Request $request, Closure $next)
     {
+        // Prices everywhere use the organization's currency (Settings → Payments).
+        $org = $request->user()?->organization ?? (app()->bound('domain.organization') ? app('domain.organization') : null);
+        if ($org) {
+            config(['lms.currency_symbol' => $org->currencySymbol()]);
+        }
+
         $locale = Regional::locale();
         app()->setLocale($locale);
         Carbon::setLocale($locale);

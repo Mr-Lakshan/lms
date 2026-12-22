@@ -18,8 +18,9 @@
         ['route' => 'admin.grading.index', 'match' => ['admin.grading.*', 'admin.assignments.*'], 'label' => 'Grading', 'badge' => auth()->user()->pendingGradingCount()],
         ['route' => 'admin.announcements.index', 'match' => ['admin.announcements.*', 'announcements.inbox'], 'label' => 'Announcements'],
         ['route' => 'messages.index', 'match' => 'messages.*', 'label' => 'Messages', 'badge' => auth()->user()->unreadConversationsCount()],
+        ['route' => 'admin.payments.index', 'match' => 'admin.payments.*', 'label' => 'Payments'],
         ['route' => 'admin.media.index', 'match' => 'admin.media.*', 'label' => 'Media'],
-        ['route' => 'admin.settings.index', 'match' => 'admin.settings.*', 'label' => 'Settings'],
+        ['route' => 'admin.settings.index', 'match' => ['admin.settings.*', 'admin.gamification.*'], 'label' => 'Settings', 'badge' => \App\Models\RewardRedemption::where('organization_id', auth()->user()->organization_id)->where('status', 'pending')->count()],
     ];
 @endphp
 <body class="bg-cream-100">
@@ -50,7 +51,7 @@
                     <div class="flex items-center ml-4 sm:ml-6 shrink-0">
                         @include('partials.notification-bell')
                         <!-- Organization Info -->
-                        <div class="mr-4 text-right hidden sm:block xl:hidden 2xl:block">
+                        <div class="mr-4 text-right hidden sm:block xl:hidden">
                             <div class="text-sm font-medium text-gray-900 whitespace-nowrap">{{ auth()->user()->name }}</div>
                             <div class="text-xs text-gray-500">{{ ucfirst(str_replace('_', ' ', auth()->user()->role))
                                 }}</div>
@@ -74,6 +75,10 @@
                             <!-- Dropdown Menu -->
                             <div x-show="open" @click.away="open = false"
                                 class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+                                <div class="hidden xl:block px-4 py-2 border-b border-gray-100">
+                                    <p class="text-sm font-medium text-gray-900 truncate">{{ auth()->user()->name }}</p>
+                                    <p class="text-xs text-gray-500 truncate">{{ auth()->user()->email }}</p>
+                                </div>
                                 <a href="{{ route('profile.edit') }}"
                                     class="block px-4 py-2 text-sm text-gray-700 hover:bg-cream-100 hover:text-primary-600 transition duration-150">{{ __('Profile') }}</a>
                                 <a href="{{ route('notifications.preferences') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-cream-100 hover:text-primary-600 transition duration-150">{{ __('Notification settings') }}</a>
@@ -107,6 +112,12 @@
                         </svg>
                         <span class="block sm:inline">{{ session('success') }}</span>
                     </div>
+                </div>
+                @endif
+
+                @if(session('error'))
+                <div class="mb-4 bg-red-50 border border-red-300 text-red-800 px-4 py-3 rounded-lg" role="alert">
+                    {{ session('error') }}
                 </div>
                 @endif
 

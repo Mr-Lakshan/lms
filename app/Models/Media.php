@@ -17,6 +17,7 @@ class Media extends Model
         'question_image' => 'Question images',
         'logo' => 'Logos',
         'avatar' => 'Profile photos',
+        'live_recording' => 'Class recordings',
     ];
 
     protected $fillable = [

@@ -143,8 +143,29 @@ class DashboardController extends Controller
 
         $recent_attempts = QuizAttempt::where('user_id', $user->id)->with('quiz')->latest()->take(5)->get();
 
+        // Next live classes (Phase 13.2)
+        $liveClasses = \App\Models\LiveClass::whereIn('course_id', \App\Models\Enrollment::where('user_id', $user->id)->whereIn('status', ['active', 'completed'])->select('course_id'))
+            ->upcoming()->with('course:id,title')->orderBy('starts_at')->limit(5)->get()
+            ->reject->hasEnded()->take(2)->values();
+
+        // Gamification card (Phase 13.1)
+        $gamification = null;
+        $game = app(\App\Services\GamificationService::class);
+        if ($game->participates($user)) {
+            $settings = $game->settings($user->organization);
+            $gamification = [
+                'level' => $game->level((int) $user->points, $settings),
+                'points' => (int) $user->points,
+                'streak' => $game->currentStreak($user),
+                'badges' => $user->badges()->orderByPivot('awarded_at', 'desc')->limit(4)->get(),
+                'badge_count' => $user->badges()->count(),
+                'rank' => $settings['show_leaderboard'] ? $game->rankOf($user, 'week') : null,
+                'show_leaderboard' => (bool) $settings['show_leaderboard'],
+            ];
+        }
+
         return view('student.dashboard', compact(
-            'stats', 'enrollments', 'upcoming_quizzes', 'upcoming_assignments', 'recent_activity', 'certificates', 'recent_attempts', 'user', 'announcements', 'unreadAnnouncements'
+            'stats', 'enrollments', 'upcoming_quizzes', 'upcoming_assignments', 'recent_activity', 'certificates', 'recent_attempts', 'user', 'announcements', 'unreadAnnouncements', 'gamification', 'liveClasses'
         ));
     }
 }

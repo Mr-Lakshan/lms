@@ -84,6 +84,7 @@ class CourseController extends Controller
             'items' => $items,
             'status' => $status,
             'canEnroll' => $this->progress->canSelfEnroll($user, $course),
+            'buy' => $this->buyOptions($user, $course),
             'resume' => $enrollment?->grantsAccess() ? $this->progress->resumeTarget($enrollment) : null,
             'totalMinutes' => $items->where('type', 'lesson')->sum(fn ($i) => (int) $i['model']->duration_minutes),
             'certificate' => $enrollment ? $user->certificates()->where('course_id', $course->id)->first() : null,
@@ -269,5 +270,21 @@ class CourseController extends Controller
         return $item['type'] === 'lesson'
             ? route('student.courses.lesson', [$course, $item['model']])
             : route('student.courses.quiz', [$course, $item['model']]);
+    }
+
+    /** Ways to get a paid course: an active plan, buying it, or plans that include it (Phase 13.3). */
+    private function buyOptions($user, Course $course): array
+    {
+        if ($course->isFree()) {
+            return ['plan' => null, 'can_pay' => false, 'plans' => collect()];
+        }
+
+        return [
+            'plan' => $user->activeSubscriptionFor($course),
+            'can_pay' => (bool) \App\Payments\GatewayFactory::for($user->organization),
+            'plans' => \App\Models\SubscriptionPlan::where('organization_id', $course->organization_id)->where('is_active', true)
+                ->where(fn ($q) => $q->where('access', 'all')->orWhereHas('courses', fn ($c) => $c->whereKey($course->id)))
+                ->orderBy('price')->get(),
+        ];
     }
 }

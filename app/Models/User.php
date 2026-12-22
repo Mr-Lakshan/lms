@@ -33,6 +33,8 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_active' => 'boolean',
             'notification_preferences' => 'array',
+            'points' => 'integer',
+            'last_active_on' => 'date',
         ];
     }
 
@@ -171,5 +173,46 @@ class User extends Authenticatable
     public function isStudent()
     {
         return $this->role === 'student';
+    }
+
+    /* ---------------- Gamification (Phase 13.1) ---------------- */
+
+    public function pointTransactions()
+    {
+        return $this->hasMany(PointTransaction::class);
+    }
+
+    public function badges()
+    {
+        return $this->belongsToMany(Badge::class, 'user_badges')->withPivot('awarded_at', 'awarded_by', 'note');
+    }
+
+    public function redemptions()
+    {
+        return $this->hasMany(RewardRedemption::class);
+    }
+
+    /** Points available to spend on rewards (earned minus spent). */
+    public function pointsBalance(): int
+    {
+        return (int) $this->pointTransactions()->sum('points');
+    }
+
+    /* ---------------- Payments (Phase 13.3) ---------------- */
+
+    public function subscriptions()
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    /** An active plan of this student that includes the course, if any. */
+    public function activeSubscriptionFor(Course $course): ?Subscription
+    {
+        return $this->subscriptions()->active()->with('plan')->get()->first(fn (Subscription $s) => $s->covers($course));
     }
 }

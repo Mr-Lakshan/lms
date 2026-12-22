@@ -37,6 +37,55 @@
 
     @include('partials.announcements-panel')
 
+    @if($liveClasses->isNotEmpty())
+    <!-- Next live classes -->
+    <section aria-labelledby="live-heading" class="space-y-3">
+        <div class="flex items-center justify-between">
+            <h3 id="live-heading" class="text-xl font-semibold text-gray-900">{{ __('Live Classes') }}</h3>
+            <a href="{{ route('student.live-classes.index') }}" class="text-sm font-medium text-primary-700 hover:underline">All</a>
+        </div>
+        @foreach($liveClasses as $class)
+            @include('student.live-classes._card', ['class' => $class])
+        @endforeach
+    </section>
+    @endif
+
+    @if($gamification)
+    <!-- Points, level, streak, badges -->
+    @php $g = $gamification; @endphp
+    <div class="bg-white rounded-lg shadow-sm p-5 grid gap-5 md:grid-cols-[1.4fr_1fr_1.2fr] md:items-center">
+        <div>
+            <div class="flex items-baseline justify-between gap-3">
+                <p class="text-sm text-gray-500">Level {{ $g['level']['number'] }} · <span class="font-semibold text-gray-900">{{ $g['level']['name'] }}</span></p>
+                <p class="text-sm font-semibold text-gray-900">{{ number_format($g['points']) }} pts</p>
+            </div>
+            <div class="mt-2 h-2 rounded-full bg-gray-100" role="progressbar" aria-valuenow="{{ $g['level']['progress'] }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress to the next level">
+                <div class="h-2 rounded-full bg-primary-600" style="width: {{ $g['level']['progress'] }}%"></div>
+            </div>
+            <p class="mt-1.5 text-xs text-gray-500">{{ $g['level']['next_name'] ? number_format($g['level']['to_next']) . ' points to ' . $g['level']['next_name'] : 'Top level reached 🎉' }}</p>
+        </div>
+        <div class="flex gap-6 md:justify-center text-sm">
+            <div><p class="text-gray-500">Streak</p><p class="text-lg font-bold text-gray-900">🔥 {{ $g['streak'] }}</p></div>
+            @if($g['show_leaderboard'])
+            <div><p class="text-gray-500">This week</p><p class="text-lg font-bold text-gray-900">{{ $g['rank'] ? '#' . $g['rank']['rank'] : '—' }}</p></div>
+            @endif
+        </div>
+        <div class="flex items-center justify-between gap-3">
+            <div class="flex -space-x-1">
+                @forelse($g['badges'] as $badge)
+                    <span title="{{ $badge->name }}">@include('partials.badge-icon', ['badge' => $badge, 'size' => 'sm'])</span>
+                @empty
+                    <span class="text-sm text-gray-500">No badges yet</span>
+                @endforelse
+            </div>
+            <div class="flex flex-col items-end gap-1 text-sm">
+                <a href="{{ route('student.achievements') }}" class="font-medium text-primary-700 hover:underline whitespace-nowrap">{{ __('Achievements') }} ({{ $g['badge_count'] }})</a>
+                @if($g['show_leaderboard'])<a href="{{ route('leaderboard') }}" class="text-gray-600 hover:text-primary-700 hover:underline whitespace-nowrap">{{ __('Leaderboard') }}</a>@endif
+            </div>
+        </div>
+    </div>
+    @endif
+
     <!-- My courses -->
     <section>
         <div class="flex items-center justify-between mb-4">

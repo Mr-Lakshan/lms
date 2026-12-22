@@ -120,6 +120,8 @@ class ForumController extends Controller
             'last_post_user_id' => $user->id,
         ]);
 
+        app(\App\Services\GamificationService::class)->award($user, 'forum_post', $topic, $course->id);
+
         // Let the course teacher know a student started a discussion.
         $teacher = $course->teacher;
         if ($teacher && $teacher->is_active && $teacher->id !== $user->id) {
@@ -214,6 +216,7 @@ class ForumController extends Controller
         });
 
         $this->notifyParticipants($topic, $post);
+        app(\App\Services\GamificationService::class)->award($user, 'forum_post', $post, $topic->course_id);
 
         // Land on the page that holds the new reply.
         $page = (int) ceil($topic->posts()->when(! ForumAccess::canModerate($user, $topic->course), fn ($q) => $q->where('is_hidden', false))->count() / 30);
@@ -259,6 +262,11 @@ class ForumController extends Controller
 
         $unmark = ! $post || $topic->answer_post_id === $post->id;
         $topic->forceFill(['answer_post_id' => $unmark ? null : $post->id])->saveQuietly();
+
+        // Points for the person whose reply answered someone else's question (once per reply).
+        if (! $unmark && $post->author && $post->user_id !== $topic->user_id) {
+            app(\App\Services\GamificationService::class)->award($post->author, 'forum_answer', $post, $topic->course_id);
+        }
 
         return redirect()->to(route('forum.show', $topic) . ($post ? '#post-' . $post->id : ''))
             ->with('success', $unmark ? 'Answer unmarked.' : 'Marked as the answer.');

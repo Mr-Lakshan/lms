@@ -16,6 +16,8 @@ class Enrollment extends Model
         'course_id',
         'enrolled_by',
         'amount_paid',
+        'payment_id',
+        'subscription_id',
         'status',
         'progress_percentage',
         'last_lesson_id',
@@ -83,7 +85,32 @@ class Enrollment extends Model
     /** Active or completed: the student can open the course. */
     public function grantsAccess(): bool
     {
-        return in_array($this->status, ['active', 'completed'], true);
+        if (! in_array($this->status, ['active', 'completed'], true)) {
+            return false;
+        }
+
+        // Joined through a plan: open only while the plan runs (completed courses stay open).
+        if ($this->subscription_id && $this->status !== 'completed') {
+            return (bool) $this->subscription?->isActive();
+        }
+
+        return true;
+    }
+
+    public function subscription()
+    {
+        return $this->belongsTo(Subscription::class);
+    }
+
+    public function payment()
+    {
+        return $this->belongsTo(Payment::class);
+    }
+
+    /** Joined through a plan that has run out: renew to continue. */
+    public function needsRenewal(): bool
+    {
+        return $this->subscription_id && $this->status === 'active' && ! $this->subscription?->isActive();
     }
 
     public function enrolledBy()

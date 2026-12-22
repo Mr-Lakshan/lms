@@ -26,6 +26,15 @@ class NotificationTypes
         'quiz_needs_grading' => ['Quizzes to grade', 'A student submits a quiz with answers you need to grade.', self::STAFF, true, false],
         'forum_topic' => ['New discussion topics', 'A student starts a new topic in your course discussion.', self::STAFF, true, false],
         'forum_reply' => ['Discussion replies', 'Someone replies to a topic you started or joined.', self::ALL, true, false],
+        'live_class' => ['Live classes', 'A live class is scheduled, changed, cancelled or its recording is added.', ['student'], true, true],
+        'live_class_reminder' => ['Live class reminders', 'A live class starts within the hour.', ['student'], true, true],
+        'payment' => ['Payment receipts', 'A payment goes through, with its invoice.', ['student'], true, true],
+        'subscription' => ['Plan reminders', 'Your plan is about to end.', ['student'], true, true],
+        'sale' => ['New sales', 'A student pays for a course or plan.', ['org_admin'], true, false],
+        'badge_earned' => ['Badges earned', 'You earn a new badge.', ['student'], true, false],
+        'level_up' => ['Level ups', 'You reach a new level.', ['student'], true, false],
+        'reward_update' => ['Reward requests', 'A reward you asked for is approved or declined.', ['student'], true, true],
+        'reward_request' => ['Reward requests to review', 'A student asks to redeem a reward.', ['org_admin'], true, false],
     ];
 
     public static function forRole(string $role): array

@@ -4,6 +4,8 @@
 
 @section('content')
 <div class="max-w-5xl mx-auto">
+    @include('orgadmin.gamification._tabs')
+
     <!-- Page Header -->
     <div class="mb-8">
         <h2 class="text-3xl font-bold text-gray-900">Organization Settings</h2>

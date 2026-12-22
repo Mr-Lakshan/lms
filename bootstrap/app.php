@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\CheckRole::class,
         ]);
 
+        // Phase 13.3: payment providers post webhooks without a CSRF token (checked by signature instead).
+        $middleware->validateCsrfTokens(except: ['webhooks/payments/*']);
+
         // Phase 12: organization custom domains, then language for the request.
         $middleware->web(append: [
             \App\Http\Middleware\ResolveOrganizationDomain::class,

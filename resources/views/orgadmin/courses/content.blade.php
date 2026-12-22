@@ -68,6 +68,9 @@
                 <a href="{{ route('admin.courses.students', $course) }}" class="px-4 py-2 bg-white text-primary-700 rounded-lg hover:bg-primary-50 transition duration-150 font-medium">
                     Students ({{ $course->enrollments()->count() }})
                 </a>
+                <a href="{{ route('admin.live-classes.index', ['course' => $course->id]) }}" class="px-4 py-2 bg-white text-primary-700 rounded-lg hover:bg-primary-50 transition duration-150 font-medium">
+                    Live classes
+                </a>
                 <a href="{{ route('forum.index', $course) }}" class="px-4 py-2 bg-white text-primary-700 rounded-lg hover:bg-primary-50 transition duration-150 font-medium">
                     Discussion ({{ $course->forumTopics()->where('is_hidden', false)->count() }})
                 </a>

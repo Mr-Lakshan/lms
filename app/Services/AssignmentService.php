@@ -100,6 +100,11 @@ class AssignmentService
 
         $submission->deleteFiles($removed);
 
+        // Points for handing in on time (once per assignment).
+        if (! $submission->is_late) {
+            app(GamificationService::class)->award($student, 'assignment_on_time', $assignment, $assignment->course_id);
+        }
+
         // Tell the course teacher there's work to grade.
         $teacher = $assignment->course->teacher;
         if ($teacher && $teacher->is_active && $teacher->id !== $student->id) {

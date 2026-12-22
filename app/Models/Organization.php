@@ -42,6 +42,8 @@ class Organization extends Model
         'license_expires_at' => 'datetime',
         'mail_password' => 'encrypted',
         'custom_domain_verified_at' => 'datetime',
+        'gamification' => 'array',
+        'payment_settings' => 'encrypted:array',
     ];
 
     /**
@@ -118,5 +120,56 @@ class Organization extends Model
                 $organization->license_key = self::generateLicenseKey();
             }
         });
+    }
+
+    /** Gamification settings merged over the defaults in config/lms.php. */
+    public function gamificationSettings(): array
+    {
+        $defaults = config('lms.gamification');
+        $saved = $this->gamification ?? [];
+
+        $settings = array_merge($defaults, array_intersect_key($saved, $defaults));
+        $settings['points'] = array_merge($defaults['points'], array_intersect_key($saved['points'] ?? [], $defaults['points']));
+        if (empty($settings['levels']) || ! is_array($settings['levels'])) {
+            $settings['levels'] = $defaults['levels'];
+        }
+
+        return $settings;
+    }
+
+    public function gamificationEnabled(): bool
+    {
+        return (bool) $this->gamificationSettings()['enabled'];
+    }
+
+    /* ---------------- Payments (Phase 13.3) ---------------- */
+
+    public function currencyCode(): string
+    {
+        $code = strtoupper((string) ($this->currency ?: config('lms.currency', \App\Support\Money::DEFAULT)));
+
+        return array_key_exists($code, \App\Support\Money::CURRENCIES) ? $code : \App\Support\Money::DEFAULT;
+    }
+
+    public function currencySymbol(): string
+    {
+        return \App\Support\Money::symbol($this->currencyCode());
+    }
+
+    /** Saved payment settings (keys and invoice details). */
+    public function paymentConfig(): array
+    {
+        return (array) ($this->payment_settings ?? []);
+    }
+
+    /** Can students pay online right now? */
+    public function acceptsPayments(): bool
+    {
+        return \App\Payments\GatewayFactory::for($this) !== null;
+    }
+
+    public function subscriptionPlans()
+    {
+        return $this->hasMany(SubscriptionPlan::class);
     }
 }

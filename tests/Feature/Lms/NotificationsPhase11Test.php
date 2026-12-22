@@ -43,7 +43,9 @@ class NotificationsPhase11Test extends TestCase
     private function types(User $user): array
     {
         // Sorted: several can share a timestamp, and databases break the tie differently.
-        return $user->fresh()->notifications()->get()->pluck('data.type')->sort()->values()->all();
+        // Gamification notifications (badges, level ups) are covered in GamificationPhase13Test.
+        return $user->fresh()->notifications()->get()->pluck('data.type')
+            ->reject(fn ($t) => in_array($t, ['badge_earned', 'level_up'], true))->sort()->values()->all();
     }
 
     private function makeAssignment(array $attrs = []): Assignment

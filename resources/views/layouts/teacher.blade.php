@@ -16,6 +16,7 @@
         ['route' => 'admin.grading.index', 'match' => ['admin.grading.*', 'admin.assignments.*'], 'label' => 'Grading', 'badge' => auth()->user()->pendingGradingCount()],
         ['route' => 'admin.reports.index', 'match' => 'admin.reports.*', 'label' => 'Reports'],
         ['route' => 'admin.announcements.index', 'match' => ['admin.announcements.*', 'announcements.inbox'], 'label' => 'Announcements'],
+        ['route' => 'admin.live-classes.index', 'match' => 'admin.live-classes.*', 'label' => 'Live Classes'],
         ['route' => 'forum.overview', 'match' => 'forum.*', 'label' => 'Discussions'],
         ['route' => 'messages.index', 'match' => 'messages.*', 'label' => 'Messages', 'badge' => auth()->user()->unreadConversationsCount()],
     ];
@@ -44,7 +45,7 @@
 
                     <div class="flex items-center ml-4 sm:ml-6 shrink-0">
                         @include('partials.notification-bell')
-                        <div class="mr-4 text-right hidden sm:block">
+                        <div class="mr-4 text-right hidden sm:block xl:hidden">
                             <div class="text-sm font-medium text-gray-900 whitespace-nowrap">{{ auth()->user()->name }}</div>
                             <div class="text-xs text-gray-500">{{ ucfirst(str_replace('_', ' ', auth()->user()->role)) }}</div>
                         </div>
@@ -61,6 +62,10 @@
 
                             <div x-show="open" @click.away="open = false" x-cloak
                                 class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+                                <div class="hidden xl:block px-4 py-2 border-b border-gray-100">
+                                    <p class="text-sm font-medium text-gray-900 truncate">{{ auth()->user()->name }}</p>
+                                    <p class="text-xs text-gray-500 truncate">{{ auth()->user()->email }}</p>
+                                </div>
                                 <a href="{{ route('profile.edit') }}"
                                     class="block px-4 py-2 text-sm text-gray-700 hover:bg-cream-100 hover:text-primary-600 transition duration-150">{{ __('Profile') }}</a>
                                 <a href="{{ route('notifications.preferences') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-cream-100 hover:text-primary-600 transition duration-150">{{ __('Notification settings') }}</a>
@@ -84,6 +89,12 @@
                 @if(session('success'))
                 <div class="mb-4 bg-green-50 border border-green-300 text-green-800 px-4 py-3 rounded-lg" role="alert">
                     {{ session('success') }}
+                </div>
+                @endif
+
+                @if(session('error'))
+                <div class="mb-4 bg-red-50 border border-red-300 text-red-800 px-4 py-3 rounded-lg" role="alert">
+                    {{ session('error') }}
                 </div>
                 @endif
 

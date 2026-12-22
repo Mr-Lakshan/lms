@@ -19,6 +19,9 @@
             <p class="mt-2 text-sm text-gray-600">How your courses and students are doing today.</p>
         </div>
         <div class="flex flex-wrap gap-2">
+            @if($user->organization?->gamificationEnabled())
+            <a href="{{ route('leaderboard') }}" class="inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50">🏆 {{ __('Leaderboard') }}</a>
+            @endif
             <a href="{{ route('admin.announcements.create') }}" class="inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50">Post announcement</a>
             <a href="{{ route('admin.courses.create') }}" class="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700">New course</a>
         </div>

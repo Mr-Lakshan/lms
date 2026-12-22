@@ -38,6 +38,28 @@ return [
         'noto-sans' => ['name' => 'Noto Sans', 'family' => 'Noto Sans', 'weights' => '400,500,600,700'],
     ],
 
+    // Phase 13.1 Gamification defaults. Organizations change these in Settings → Gamification.
+    'gamification' => [
+        'enabled' => true,
+        'show_leaderboard' => true,      // students can see the leaderboard
+        'points' => [
+            'lesson_completed' => 10,
+            'quiz_passed' => 20,
+            'quiz_perfect' => 10,        // bonus for 100%
+            'assignment_on_time' => 15,
+            'course_completed' => 100,
+            'forum_post' => 2,           // new topic or reply, max forum_daily_cap points a day
+            'forum_answer' => 15,        // your reply marked as the answer
+            'live_class_attended' => 10, // present or late at a live class
+        ],
+        'forum_daily_cap' => 10,
+        // [min points, name]; the first must start at 0.
+        'levels' => [
+            [0, 'Beginner'], [100, 'Learner'], [250, 'Explorer'], [500, 'Achiever'],
+            [1000, 'Scholar'], [2000, 'Expert'], [3500, 'Master'], [5000, 'Legend'],
+        ],
+    ],
+
     'uploads' => [
         'disk' => env('MEDIA_DISK', 'public'),
 
@@ -107,6 +129,9 @@ return [
 
     // Shown next to prices and revenue (e.g. ₹, $, €). Used by course forms and analytics.
     'currency_symbol' => env('LMS_CURRENCY_SYMBOL', '$'),
+
+    // Default currency for organizations that haven't chosen one (Settings → Payments).
+    'currency' => env('LMS_CURRENCY', 'INR'),
 
     'assignments' => [
         // File types students may upload when the teacher doesn't set a list.

@@ -73,6 +73,17 @@
                     @endif
                     @endif
 
+                    @php
+                        $nextLive = $enrolled ? $course->liveClasses()->upcoming()->orderBy('starts_at')->get()->first(fn ($c) => ! $c->hasEnded()) : null;
+                    @endphp
+                    @if($nextLive)
+                    <a href="{{ route('student.live-classes.show', $nextLive) }}" class="mt-3 block p-3 rounded-lg border {{ $nextLive->isLive() ? 'border-red-300 bg-red-50' : 'border-gray-200 bg-gray-50' }} hover:bg-white">
+                        <span class="block text-xs font-semibold uppercase tracking-wide {{ $nextLive->isLive() ? 'text-red-700' : 'text-gray-500' }}">{{ $nextLive->isLive() ? 'Live now' : 'Next live class' }}</span>
+                        <span class="block text-sm font-semibold text-gray-900">{{ $nextLive->title }}</span>
+                        <span class="block text-xs text-gray-600">@datetime($nextLive->starts_at) · {{ $nextLive->platformName() }}</span>
+                    </a>
+                    @endif
+
                     @if($course->forum_enabled)
                     <a href="{{ route('forum.index', $course) }}" class="mt-3 block text-center px-5 py-3 bg-white border border-gray-300 text-gray-700 rounded-lg font-semibold hover:bg-gray-50">
                         Course discussion
