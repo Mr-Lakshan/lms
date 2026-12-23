@@ -40,7 +40,11 @@ class CourseController extends Controller
             ->get()
             ->keyBy('course_id');
 
-        return view('student.courses.catalog', compact('courses', 'enrollments'));
+        $recommendations = $request->filled('q') || $request->filled('level') || $courses->currentPage() > 1
+            ? collect()
+            : app(\App\Ai\CourseRecommender::class)->forStudent($user);
+
+        return view('student.courses.catalog', compact('courses', 'enrollments', 'recommendations'));
     }
 
     /** Courses the student is enrolled in. */

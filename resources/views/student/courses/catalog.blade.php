@@ -9,6 +9,8 @@
         <p class="mt-2 text-sm text-gray-600">All courses available in {{ auth()->user()->organization->name ?? 'your organization' }}.</p>
     </div>
 
+    @include('student.partials.recommendations', ['recommendations' => $recommendations ?? collect()])
+
     <form method="GET" action="{{ route('student.courses.index') }}" class="bg-white rounded-lg shadow-sm p-4 flex flex-col sm:flex-row gap-3">
         <input type="search" name="q" value="{{ request('q') }}" placeholder="Search courses…" class="flex-1 px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500">
         <select name="level" class="pl-3 pr-10 py-2.5 border border-gray-300 rounded-lg text-sm">

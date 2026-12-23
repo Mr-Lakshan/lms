@@ -58,8 +58,9 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     // System Settings (platform defaults)
     Route::get('/settings', [\App\Http\Controllers\SuperAdmin\SettingsController::class, 'index'])->name('settings.index');
     Route::post('/settings/test-email', [\App\Http\Controllers\SuperAdmin\SettingsController::class, 'testEmail'])->name('settings.test-email');
+    Route::post('/settings/test-ai', [\App\Http\Controllers\SuperAdmin\SettingsController::class, 'testAi'])->name('settings.test-ai');
     Route::put('/settings/{section}', [\App\Http\Controllers\SuperAdmin\SettingsController::class, 'update'])
-        ->whereIn('section', ['general', 'email', 'uploads', 'regional', 'language'])->name('settings.update');
+        ->whereIn('section', ['general', 'email', 'uploads', 'regional', 'language', 'ai'])->name('settings.update');
 });
 
 // Teacher Routes
@@ -93,6 +94,11 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')
         ->middleware('throttle:10,1')->name('rewards.redeem');
 
     // Course catalog, enrollment and learning
+    // Study assistant chat (Phase 13.5)
+    Route::get('/assistant', [\App\Http\Controllers\Student\AiChatController::class, 'history'])->name('assistant.history');
+    Route::post('/assistant', [\App\Http\Controllers\Student\AiChatController::class, 'send'])->name('assistant.send');
+    Route::delete('/assistant', [\App\Http\Controllers\Student\AiChatController::class, 'clear'])->name('assistant.clear');
+
     Route::get('/courses', [StudentCourseController::class, 'catalog'])->name('courses.index');
     Route::get('/my-courses', [StudentCourseController::class, 'mine'])->name('courses.mine');
     Route::get('/courses/{course}', [StudentCourseController::class, 'show'])->name('courses.show');
@@ -143,6 +149,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 // Grading (org admins see the whole organization; teachers see their own courses)
 Route::middleware(['auth', 'role:org_admin,teacher'])->prefix('admin/grading')->name('admin.grading.')->group(function () {
+    // AI grading suggestions (Phase 13.5)
+    Route::middleware('throttle:30,1')->controller(\App\Http\Controllers\OrgAdmin\AiGradingController::class)->group(function () {
+        Route::post('/ai/responses/{response}', 'response')->name('ai.response');
+        Route::post('/ai/attempts/{attempt}', 'attempt')->name('ai.attempt');
+        Route::post('/ai/submissions/{submission}', 'submission')->name('ai.submission');
+    });
     Route::get('/', [GradingController::class, 'index'])->name('index');
     Route::get('/{attempt}', [GradingController::class, 'show'])->name('show');
     Route::put('/{attempt}', [GradingController::class, 'update'])->name('update');
@@ -173,6 +185,11 @@ Route::middleware(['auth', 'role:org_admin'])->prefix('admin')->name('admin.')->
         Route::put('/plans/{plan}', 'updatePlan')->name('plans.update');
         Route::delete('/plans/{plan}', 'destroyPlan')->name('plans.destroy');
     });
+
+    // AI (Settings → AI, Phase 13.5)
+    Route::get('/ai', [\App\Http\Controllers\OrgAdmin\AiController::class, 'settings'])->name('ai.settings');
+    Route::put('/ai', [\App\Http\Controllers\OrgAdmin\AiController::class, 'update'])->name('ai.settings.update');
+    Route::post('/ai/test', [\App\Http\Controllers\OrgAdmin\AiController::class, 'test'])->name('ai.settings.test');
 
     // Gamification (Settings → Gamification)
     Route::prefix('gamification')->name('gamification.')->controller(\App\Http\Controllers\OrgAdmin\GamificationController::class)->group(function () {

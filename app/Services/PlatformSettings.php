@@ -51,12 +51,19 @@ class PlatformSettings
         'time_format' => 'lms.display.time_format',
         'locale' => 'lms.display.locale',
         'languages' => 'lms.display.languages',
+
+        // AI (Phase 13.5): platform key used by every organization without its own key
+        'ai_provider' => null,
+        'ai_model' => null,
+        'ai_api_key' => null,
+        'ai_monthly_limit' => null,   // AI requests per organization per month on the platform key (empty = no limit)
     ];
 
-    public const ENCRYPTED = ['mail_password'];
+    public const ENCRYPTED = ['mail_password', 'ai_api_key'];
     public const INTEGERS = [
         'mail_port', 'upload_thumbnail_kb', 'upload_image_kb', 'upload_pdf_kb', 'upload_video_kb',
         'upload_logo_kb', 'upload_avatar_kb', 'upload_import_kb', 'assignment_max_file_kb', 'storage_quota_mb',
+        'ai_monthly_limit',
     ];
     public const ARRAYS = ['languages'];
 

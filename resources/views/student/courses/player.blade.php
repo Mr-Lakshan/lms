@@ -6,6 +6,12 @@
 
 @section('content')
 @php
+    // Study assistant context; no AI chat while a quiz is open.
+    $aiChatCourse = $course;
+    $aiChatLesson = $lesson ?? null;
+    $aiChatHidden = ! $aiChatLesson || $aiChatLesson->isQuiz();
+@endphp
+@php
     $itemUrl = fn ($item) => \App\Http\Controllers\Student\CourseController::itemUrl($course, $item);
     $doneCount = count(array_filter($status));
     $total = count($status);

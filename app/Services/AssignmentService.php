@@ -93,6 +93,7 @@ class AssignmentService
                 'percentage' => null,
                 'passed' => null,
                 'graded_at' => null,
+                'ai_review' => null,   // an AI suggestion was for the previous version
             ])->save();
 
             return $submission;

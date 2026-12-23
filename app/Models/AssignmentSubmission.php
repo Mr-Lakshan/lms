@@ -11,11 +11,12 @@ class AssignmentSubmission extends Model
         'assignment_id', 'user_id', 'enrollment_id', 'status',
         'text_answer', 'link_url', 'files', 'attempt', 'submitted_at', 'is_late',
         'marks_awarded', 'penalty_percent', 'final_marks', 'percentage', 'passed',
-        'feedback', 'graded_by', 'graded_at', 'returned_at',
+        'feedback', 'graded_by', 'graded_at', 'returned_at', 'ai_review',
     ];
 
     protected $casts = [
         'files' => 'array',
+        'ai_review' => 'array',
         'submitted_at' => 'datetime',
         'graded_at' => 'datetime',
         'returned_at' => 'datetime',

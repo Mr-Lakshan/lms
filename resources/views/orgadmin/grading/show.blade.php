@@ -72,6 +72,24 @@
         @endif
     </div>
 
+    @php
+        $aiPendingCount = $responses->filter(fn ($r) => $r->question->needsManualGrading() && empty($r->ai_review) && trim((string) $r->answer) !== '')->count();
+    @endphp
+    @if($aiGrading && $aiPendingCount > 1)
+    <form method="POST" action="{{ route('admin.grading.ai.attempt', $attempt) }}" class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900">
+        @csrf
+        <span>{{ $aiPendingCount }} written answers have no AI suggestion yet.</span>
+        <button type="submit" class="px-3 py-1.5 bg-violet-600 text-white rounded-md text-xs font-semibold hover:bg-violet-700" onclick="this.disabled=true; this.textContent='Asking AI… (this can take a minute)'; this.form.submit();">Suggest grades for all of them</button>
+    </form>
+    @endif
+
+    {{-- One small form per answer for "Suggest a grade with AI" (buttons inside the grading form point here). --}}
+    @foreach($responses as $response)
+        @if($response->question->needsManualGrading())
+        <form id="ai-response-{{ $response->id }}" method="POST" action="{{ route('admin.grading.ai.response', $response) }}" class="hidden">@csrf</form>
+        @endif
+    @endforeach
+
     <form method="POST" action="{{ route('admin.grading.update', $attempt) }}" class="space-y-4">
         @csrf
         @method('PUT')
@@ -89,7 +107,7 @@
                 $pending = $response->isPendingReview();
                 $field = "grades.{$response->id}";
             @endphp
-            <div class="bg-white rounded-lg shadow-sm border {{ $pending ? 'border-amber-300 ring-1 ring-amber-200' : 'border-gray-200' }} p-6">
+            <div id="response-{{ $response->id }}" class="scroll-mt-6 bg-white rounded-lg shadow-sm border {{ $pending ? 'border-amber-300 ring-1 ring-amber-200' : 'border-gray-200' }} p-6">
                 <div class="flex items-start justify-between gap-4">
                     <div>
                         <p class="text-xs font-medium text-gray-500 uppercase">Question {{ $i + 1 }} · {{ $q->type_label }} · {{ $q->points }} {{ Str::plural('point', $q->points) }}</p>
@@ -128,6 +146,17 @@
                     </div>
                     @endif
                 </div>
+
+                @if($manual && trim((string) $response->answer) !== '')
+                    @include('orgadmin.grading._ai-review', [
+                        'similarity' => $similarity[$response->id] ?? null,
+                        'review' => $response->ai_review,
+                        'formId' => 'ai-response-' . $response->id,
+                        'pointsField' => 'input[name="grades[' . $response->id . '][points]"]',
+                        'feedbackField' => 'textarea[name="grades[' . $response->id . '][feedback]"]',
+                        'unit' => 'points',
+                    ])
+                @endif
 
                 <div class="mt-4 grid grid-cols-1 md:grid-cols-4 gap-4 items-start">
                     <div>

@@ -7,18 +7,28 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Phase 13.3 Payments: paid courses, student subscription plans, payments through
  * Razorpay or Stripe (each organization's own account), invoices and refunds.
+ *
+ * Dates use DATETIME (not TIMESTAMP) so MySQL servers with explicit_defaults_for_timestamp=OFF
+ * don't add invalid defaults or ON UPDATE CURRENT_TIMESTAMP. Every step checks first, so the
+ * migration can be run again after an earlier attempt stopped half way.
  */
 return new class extends Migration
 {
     public function up(): void
     {
         Schema::table('organizations', function (Blueprint $table) {
-            $table->string('currency', 3)->nullable();               // null = platform default (INR)
-            $table->string('payment_gateway', 20)->nullable();       // razorpay | stripe | null (off)
-            $table->text('payment_settings')->nullable();            // encrypted JSON: keys + invoice details
+            if (! Schema::hasColumn('organizations', 'currency')) {
+                $table->string('currency', 3)->nullable();               // null = platform default (INR)
+            }
+            if (! Schema::hasColumn('organizations', 'payment_gateway')) {
+                $table->string('payment_gateway', 20)->nullable();       // razorpay | stripe | null (off)
+            }
+            if (! Schema::hasColumn('organizations', 'payment_settings')) {
+                $table->text('payment_settings')->nullable();            // encrypted JSON: keys + invoice details
+            }
         });
 
-        Schema::create('subscription_plans', function (Blueprint $table) {
+        if (! Schema::hasTable('subscription_plans')) Schema::create('subscription_plans', function (Blueprint $table) {
             $table->id();
             $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
             $table->string('name', 100);
@@ -31,20 +41,20 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('subscription_plan_course', function (Blueprint $table) {
+        if (! Schema::hasTable('subscription_plan_course')) Schema::create('subscription_plan_course', function (Blueprint $table) {
             $table->foreignId('subscription_plan_id')->constrained()->cascadeOnDelete();
             $table->foreignId('course_id')->constrained()->cascadeOnDelete();
             $table->primary(['subscription_plan_id', 'course_id']);
         });
 
-        Schema::create('subscriptions', function (Blueprint $table) {
+        if (! Schema::hasTable('subscriptions')) Schema::create('subscriptions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('subscription_plan_id')->nullable()->constrained()->nullOnDelete();
             $table->string('plan_name', 100);
-            $table->timestamp('starts_at');
-            $table->timestamp('ends_at');
+            $table->dateTime('starts_at');
+            $table->dateTime('ends_at');
             $table->timestamp('cancelled_at')->nullable();
             $table->timestamp('reminder_sent_at')->nullable();
             $table->timestamps();
@@ -52,7 +62,7 @@ return new class extends Migration
             $table->index(['user_id', 'ends_at']);
         });
 
-        Schema::create('payments', function (Blueprint $table) {
+        if (! Schema::hasTable('payments')) Schema::create('payments', function (Blueprint $table) {
             $table->id();
             $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
@@ -78,13 +88,13 @@ return new class extends Migration
             $table->index(['organization_id', 'status', 'paid_at']);
         });
 
-        Schema::create('invoices', function (Blueprint $table) {
+        if (! Schema::hasTable('invoices')) Schema::create('invoices', function (Blueprint $table) {
             $table->id();
             $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
             $table->foreignId('payment_id')->unique()->constrained()->cascadeOnDelete();
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
             $table->string('number', 40);
-            $table->timestamp('issued_at');
+            $table->dateTime('issued_at');
             $table->json('data');                                           // seller, buyer, line items (snapshot)
             $table->decimal('subtotal', 10, 2);
             $table->decimal('tax_rate', 5, 2)->default(0);
@@ -97,8 +107,12 @@ return new class extends Migration
         });
 
         Schema::table('enrollments', function (Blueprint $table) {
-            $table->foreignId('payment_id')->nullable()->constrained()->nullOnDelete();
-            $table->foreignId('subscription_id')->nullable()->constrained()->nullOnDelete();
+            if (! Schema::hasColumn('enrollments', 'payment_id')) {
+                $table->foreignId('payment_id')->nullable()->constrained()->nullOnDelete();
+            }
+            if (! Schema::hasColumn('enrollments', 'subscription_id')) {
+                $table->foreignId('subscription_id')->nullable()->constrained()->nullOnDelete();
+            }
         });
     }
 

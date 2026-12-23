@@ -4,6 +4,9 @@
 
 @section('content')
 @php
+    $aiChatCourse = $course; // study assistant context
+@endphp
+@php
     $enrolled = $enrollment && $enrollment->grantsAccess();
     $pct = $enrolled ? (int) round((float) $enrollment->progress_percentage) : 0;
     $byChapter = $items->where('type', 'lesson')->groupBy(fn ($i) => $i['chapter']->id);
@@ -116,8 +119,35 @@
                         @if($enrollment && $enrollment->status === 'dropped')
                             <p class="mt-2 text-xs text-gray-500 text-center">Your earlier progress will be restored.</p>
                         @endif
+                    @elseif(! empty($canEnroll['paid']) && ! $course->isFull())
+                        {{-- Paid course: plan, buy, or see plans (Phase 13.3) --}}
+                        @if($enrollment?->needsRenewal())
+                            <p class="mt-4 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3">Your plan has ended. Renew it to continue where you left off.</p>
+                        @endif
+                        @if($buy['plan'])
+                            <form method="POST" action="{{ route('student.courses.enroll-plan', $course) }}" class="mt-4">
+                                @csrf
+                                <button type="submit" class="w-full px-5 py-3 bg-primary-600 text-white rounded-lg font-semibold hover:bg-primary-700">Enroll with your plan</button>
+                            </form>
+                            <p class="mt-2 text-xs text-gray-500 text-center">Included in {{ $buy['plan']->plan_name }} (until @date($buy['plan']->ends_at))</p>
+                        @elseif($buy['can_pay'])
+                            <form method="POST" action="{{ route('student.courses.buy', $course) }}" class="mt-4">
+                                @csrf
+                                <button type="submit" class="w-full px-5 py-3 bg-primary-600 text-white rounded-lg font-semibold hover:bg-primary-700">Buy for {{ \App\Support\Money::format($course->price, auth()->user()->organization->currencyCode()) }}</button>
+                            </form>
+                            <p class="mt-2 text-xs text-gray-500 text-center">Secure online payment · invoice included</p>
+                        @else
+                            <p class="mt-4 text-sm text-gray-600 bg-white border border-gray-200 rounded-lg p-3">This is a paid course. Online payment isn't set up yet; please ask your school to enroll you.</p>
+                        @endif
+                        @if(! $buy['plan'] && $buy['plans']->isNotEmpty() && $buy['can_pay'])
+                            @php $cheapest = $buy['plans']->first(); @endphp
+                            <a href="{{ route('student.plans') }}" class="mt-3 block text-center text-sm text-primary-700 hover:underline">Or get it with a plan, from {{ \App\Support\Money::format($cheapest->price, auth()->user()->organization->currencyCode()) }} {{ $cheapest->perLabel() }}</a>
+                        @endif
                     @else
                         <p class="mt-4 text-sm text-gray-600 bg-white border border-gray-200 rounded-lg p-3">{{ $canEnroll['reason'] }}</p>
+                    @endif
+                    @if($errors->has('payment'))
+                        <p class="mt-3 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">{{ $errors->first('payment') }}</p>
                     @endif
                     @if($course->max_students)
                         <p class="mt-3 text-xs text-gray-500 text-center">Limited to {{ $course->max_students }} students</p>

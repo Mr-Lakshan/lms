@@ -21,7 +21,7 @@ class Assignment extends Model
         'course_id', 'lesson_id', 'created_by', 'title', 'instructions',
         'resource_path', 'resource_name', 'resource_size',
         'submission_type', 'allowed_extensions', 'max_file_kb', 'max_files',
-        'max_marks', 'pass_marks',
+        'max_marks', 'pass_marks', 'rubric',
         'due_at', 'allow_late', 'late_until', 'late_penalty_percent', 'allow_resubmission',
         'is_published',
     ];

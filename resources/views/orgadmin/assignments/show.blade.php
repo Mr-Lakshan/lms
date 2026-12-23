@@ -55,6 +55,8 @@
         </div>
     </div>
 
+    <form id="ai-submission" method="POST" action="{{ route('admin.grading.ai.submission', $submission) }}" class="hidden">@csrf</form>
+
     <div class="grid grid-cols-1 lg:grid-cols-[1fr_22rem] gap-6 items-start">
         <!-- The work -->
         <section class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
@@ -89,6 +91,19 @@
                         </li>
                         @endforeach
                     </ul>
+                @endif
+
+                @if($submission->text_answer)
+                    @include('orgadmin.grading._ai-review', [
+                        'similarity' => $similarity,
+                        'review' => $submission->ai_review,
+                        'formId' => 'ai-submission',
+                        'pointsField' => '#marks',
+                        'feedbackField' => '#feedback',
+                        'unit' => 'marks',
+                    ])
+                @elseif($aiGrading && ($files || $submission->link_url))
+                    <p class="text-xs text-gray-500">The AI grading assistant reads typed answers only, not attached files or links.</p>
                 @endif
 
                 @if(! $submission->text_answer && ! $submission->link_url && ! $files)

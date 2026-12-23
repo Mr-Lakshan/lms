@@ -76,6 +76,11 @@
                 <p class="mt-1 text-xs text-gray-500">Line breaks are kept. Links are clickable.</p>
             </div>
             <div>
+                <label for="rubric" class="block text-sm font-medium text-gray-700 mb-1">Marking rubric <span class="text-gray-400 font-normal">(optional, staff only)</span></label>
+                <textarea id="rubric" name="rubric" rows="4" class="{{ $input }}" placeholder="e.g. Introduction 10 marks, argument 50, examples 30, spelling 10. What a full-marks answer includes.">{{ old('rubric', $assignment->rubric) }}</textarea>
+                <p class="mt-1 text-xs text-gray-500">Students don't see this. The AI grading assistant marks against it.</p>
+            </div>
+            <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Resource file <span class="text-gray-400 font-normal">(optional brief, template or data file)</span></label>
                 @if($assignment->resource_path)
                     <div class="mb-2 flex flex-wrap items-center gap-3 p-3 bg-gray-50 rounded-lg text-sm">

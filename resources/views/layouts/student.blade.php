@@ -120,6 +120,10 @@
         </main>
     </div>
 
+    @if(auth()->check() && empty($aiChatHidden) && app(\App\Ai\AiService::class)->enabled(auth()->user()->organization, 'chatbot'))
+        @include('partials.ai-chat', ['chatCourse' => ($aiChatCourse ?? null) instanceof \App\Models\Course ? $aiChatCourse : null, 'chatLesson' => ($aiChatLesson ?? null) instanceof \App\Models\Lesson ? $aiChatLesson : null])
+    @endif
+
     {{-- Alpine comes from resources/js/app.js (or from Livewire on Livewire pages). Loading it again from a CDN breaks wire:model. --}}
     <style>[x-cloak]{display:none !important;}</style>
     @stack('scripts')

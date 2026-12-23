@@ -86,11 +86,27 @@ class GradingController extends Controller
             ->latest('completed_at')
             ->get(['id', 'attempt_number', 'percentage', 'passed', 'status', 'completed_at']);
 
+        // Plagiarism check inside the LMS: written answers compared with other students' answers to the same question.
+        $similarity = [];
+        foreach ($responses as $response) {
+            if (! $response->question->needsManualGrading() || ! \App\Ai\SimilarityChecker::checkable($response->answer)) {
+                continue;
+            }
+            $others = \App\Models\QuestionResponse::where('question_id', $response->question_id)
+                ->whereKeyNot($response->id)
+                ->whereHas('quizAttempt', fn ($q) => $q->where('user_id', '!=', $attempt->user_id))
+                ->whereNotNull('answer')->with('quizAttempt.user:id,name')->latest('id')->limit(300)->get()
+                ->map(fn ($r) => ['text' => $r->answer, 'label' => $r->quizAttempt?->user?->name ?? 'another student', 'url' => route('admin.grading.show', $r->quiz_attempt_id) . '#response-' . $r->id]);
+            $similarity[$response->id] = \App\Ai\SimilarityChecker::bestMatch($response->answer, $others);
+        }
+
         return view('orgadmin.grading.show', [
             'attempt' => $attempt,
             'responses' => $responses,
             'previousAttempts' => $previousAttempts,
             'layout' => $this->layout(),
+            'similarity' => $similarity,
+            'aiGrading' => app(\App\Ai\AiService::class)->enabled($attempt->user?->organization ?? auth()->user()->organization, 'grading'),
         ]);
     }
 

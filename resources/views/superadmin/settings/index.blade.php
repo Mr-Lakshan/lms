@@ -12,7 +12,7 @@
     $save = 'px-5 py-2 bg-primary-600 text-white rounded-md text-sm font-medium hover:bg-primary-700';
     $val = fn ($key) => old($key, $saved[$key] ?? '');
     $mb = fn ($kb) => $kb ? rtrim(rtrim(number_format($kb / 1024, 1, '.', ''), '0'), '.') : '';
-    $sections = ['general' => 'General', 'email' => 'Email (SMTP)', 'uploads' => 'File upload limits', 'regional' => 'Date & time', 'language' => 'Language'];
+    $sections = ['general' => 'General', 'email' => 'Email (SMTP)', 'uploads' => 'File upload limits', 'regional' => 'Date & time', 'language' => 'Language', 'ai' => 'AI'];
 @endphp
 <div class="max-w-6xl mx-auto">
     <div class="mb-6">
@@ -230,6 +230,70 @@
                     <p class="text-xs text-gray-500">The included Hindi file translates the menus and notification bell. Page content stays in English until more text is translated in <code>lang/hi.json</code>.</p>
                     <div class="flex justify-end"><button type="submit" class="{{ $save }}">Save language settings</button></div>
                 </form>
+            </section>
+
+            {{-- AI (Phase 13.5) --}}
+            <section id="ai" class="{{ $card }}">
+                <form method="POST" action="{{ route('superadmin.settings.update', 'ai') }}" class="p-6 space-y-5" x-data="{ provider: @js(old('ai_provider', $saved['ai_provider'] ?? 'openai')), models: @js(collect(\App\Ai\AiClient::PROVIDERS)->map(fn ($p) => $p[1])) }">
+                    @csrf @method('PUT')
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-900">AI</h3>
+                            <p class="text-sm text-gray-500">Platform AI key for the grading assistant, the student chat and course recommendations. Every organization uses it unless it adds its own key (Settings → AI). Organizations can switch each feature off.</p>
+                        </div>
+                        @if($hasAiKey)
+                            <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">On · {{ \App\Ai\AiClient::label($saved['ai_provider'] ?? 'openai') }}</span>
+                        @else
+                            <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">No platform key</span>
+                        @endif
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="ai_provider" class="{{ $label }}">Provider</label>
+                            <select id="ai_provider" name="ai_provider" x-model="provider" class="{{ $input }}">
+                                @foreach(\App\Ai\AiClient::PROVIDERS as $key => [$name])
+                                <option value="{{ $key }}">{{ $name }}</option>
+                                @endforeach
+                            </select>
+                            @error('ai_provider')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                        </div>
+                        <div>
+                            <label for="ai_model" class="{{ $label }}">Model</label>
+                            <input id="ai_model" name="ai_model" type="text" maxlength="100" value="{{ $val('ai_model') }}" :placeholder="models[provider]" class="{{ $input }}">
+                            <p class="{{ $help }}">Empty = the default shown. Smaller, cheaper models work well for these features.</p>
+                            @error('ai_model')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                        </div>
+                        <div>
+                            <label for="ai_api_key" class="{{ $label }}">API key</label>
+                            <input id="ai_api_key" name="ai_api_key" type="password" autocomplete="new-password" placeholder="{{ $hasAiKey ? '•••••••• (saved, leave empty to keep)' : '' }}" class="{{ $input }}">
+                            @if($hasAiKey)
+                            <label class="mt-1 flex items-center gap-1.5 text-xs text-gray-600"><input type="checkbox" name="clear_ai_api_key" value="1" class="rounded border-gray-300"> Remove saved key (turns AI off for organizations without their own key)</label>
+                            @else
+                            <p class="{{ $help }}">Stored encrypted. Get one from
+                                @foreach(\App\Ai\AiClient::PROVIDERS as $key => [$name, $model, $url])
+                                <a x-show="provider === '{{ $key }}'" href="{{ $url }}" target="_blank" rel="noopener" class="text-primary-600 hover:underline">{{ parse_url($url, PHP_URL_HOST) }}</a>
+                                @endforeach
+                            </p>
+                            @endif
+                            @error('ai_api_key')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                        </div>
+                        <div>
+                            <label for="ai_monthly_limit" class="{{ $label }}">Monthly limit per organization</label>
+                            <input id="ai_monthly_limit" name="ai_monthly_limit" type="number" min="0" value="{{ $val('ai_monthly_limit') }}" placeholder="No limit" class="{{ $input }}">
+                            <p class="{{ $help }}">AI requests each organization may make on the platform key per month (one chat message or one grading suggestion = 1). Controls your cost. Empty = no limit.</p>
+                            @error('ai_monthly_limit')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600">This month: <strong>{{ number_format($aiUsage['requests']) }}</strong> AI requests ({{ number_format($aiUsage['platform_requests']) }} on the platform key, {{ number_format($aiUsage['tokens']) }} tokens). {{ $aiOrgsWithOwnKey }} {{ Str::plural('organization', $aiOrgsWithOwnKey) }} use their own key.</p>
+                    <div class="flex justify-end"><button type="submit" class="{{ $save }}">Save AI settings</button></div>
+                </form>
+                @if($hasAiKey)
+                <form method="POST" action="{{ route('superadmin.settings.test-ai') }}" class="px-6 pb-6 pt-4 border-t border-gray-100 flex items-center justify-between gap-3">
+                    @csrf
+                    <p class="text-sm text-gray-600">Check that the saved key and model work (one tiny request).</p>
+                    <button type="submit" class="px-5 py-2 border border-gray-300 bg-white text-gray-700 rounded-md text-sm font-medium hover:bg-gray-50">Test connection</button>
+                </form>
+                @endif
             </section>
         </div>
     </div>

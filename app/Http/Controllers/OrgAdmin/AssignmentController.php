@@ -61,6 +61,7 @@ class AssignmentController extends Controller
         $data = $request->validate([
             'title' => 'required|string|min:3|max:255',
             'instructions' => 'nullable|string|max:20000',
+            'rubric' => 'nullable|string|max:10000',
             'submission_type' => ['required', Rule::in(array_keys(Assignment::SUBMISSION_TYPES))],
             'allowed_extensions' => ['nullable', 'string', 'max:255', 'regex:/^[a-zA-Z0-9,.\s]*$/'],
             'max_file_mb' => 'nullable|numeric|min:0.1|max:' . round($maxFileKb / 1024, 1),
@@ -86,6 +87,7 @@ class AssignmentController extends Controller
         $attributes = [
             'title' => $data['title'],
             'instructions' => $data['instructions'] ?? null,
+            'rubric' => $data['rubric'] ?? null,
             'submission_type' => $data['submission_type'],
             'allowed_extensions' => $this->cleanExtensions($data['allowed_extensions'] ?? null),
             'max_file_kb' => isset($data['max_file_mb']) ? (int) round($data['max_file_mb'] * 1024) : $assignment->max_file_kb,
@@ -208,10 +210,18 @@ class AssignmentController extends Controller
         $nextId = $siblings->first(fn ($id) => $id !== $submission->id && ($position === false || $siblings->search($id) > $position))
             ?? $siblings->first(fn ($id) => $id !== $submission->id);
 
+        // Plagiarism check inside the LMS: compared with the other students' typed answers.
+        $similarity = \App\Ai\SimilarityChecker::bestMatch($submission->text_answer,
+            $assignment->submissions()->whereKeyNot($submission->id)->where('user_id', '!=', $submission->user_id)
+                ->whereNotNull('text_answer')->with('user:id,name')->latest('id')->limit(300)->get()
+                ->map(fn ($o) => ['text' => $o->text_answer, 'label' => $o->user?->name ?? 'another student', 'url' => route('admin.assignments.submissions.show', $o)]));
+
         return view('orgadmin.assignments.show', [
             'submission' => $submission,
             'assignment' => $assignment,
             'nextId' => $nextId,
+            'similarity' => $similarity,
+            'aiGrading' => app(\App\Ai\AiService::class)->enabled(auth()->user()->organization, 'grading'),
         ]);
     }
 

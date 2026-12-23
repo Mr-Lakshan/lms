@@ -44,6 +44,7 @@ class Organization extends Model
         'custom_domain_verified_at' => 'datetime',
         'gamification' => 'array',
         'payment_settings' => 'encrypted:array',
+        'ai_settings' => 'encrypted:array',
     ];
 
     /**

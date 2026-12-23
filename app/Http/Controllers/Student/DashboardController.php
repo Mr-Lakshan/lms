@@ -164,8 +164,10 @@ class DashboardController extends Controller
             ];
         }
 
+        $recommendations = app(\App\Ai\CourseRecommender::class)->forStudent($user);
+
         return view('student.dashboard', compact(
-            'stats', 'enrollments', 'upcoming_quizzes', 'upcoming_assignments', 'recent_activity', 'certificates', 'recent_attempts', 'user', 'announcements', 'unreadAnnouncements', 'gamification', 'liveClasses'
+            'recommendations', 'stats', 'enrollments', 'upcoming_quizzes', 'upcoming_assignments', 'recent_activity', 'certificates', 'recent_attempts', 'user', 'announcements', 'unreadAnnouncements', 'gamification', 'liveClasses'
         ));
     }
 }

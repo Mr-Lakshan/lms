@@ -19,10 +19,12 @@ class QuestionResponse extends Model
         'feedback',
         'graded_by',
         'graded_at',
+        'ai_review',
     ];
 
     protected $casts = [
         'selected_options' => 'array',
+        'ai_review' => 'array',
         'is_correct' => 'boolean',
         'points_earned' => 'integer',
         'graded_at' => 'datetime',

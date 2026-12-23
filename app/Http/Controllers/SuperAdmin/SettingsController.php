@@ -40,6 +40,10 @@ class SettingsController extends Controller
             'installedLanguages' => Regional::installedLanguages(),
             'timezones' => Regional::timezoneGroups(),
             'hasMailPassword' => ! empty($saved['mail_password']),
+            'hasAiKey' => ! empty($saved['ai_api_key']),
+            'aiUsage' => app(\App\Ai\AiService::class)->usageThisMonth(),
+            'aiOrgsWithOwnKey' => \App\Models\Organization::whereNotNull('ai_settings')->get(['id', 'ai_settings'])
+                ->filter(fn ($o) => ! empty($o->ai_settings['own_key']) && ! empty($o->ai_settings['api_key']))->count(),
         ]);
     }
 
@@ -63,12 +67,14 @@ class SettingsController extends Controller
 
             'language' => $this->languageValues($request),
 
+            'ai' => $this->aiValues($request, $settings),
+
             default => abort(404),
         };
 
         $settings->save($values);
 
-        $labels = ['general' => 'General', 'email' => 'Email', 'uploads' => 'Upload limit', 'regional' => 'Date & time', 'language' => 'Language'];
+        $labels = ['general' => 'General', 'email' => 'Email', 'uploads' => 'Upload limit', 'regional' => 'Date & time', 'language' => 'Language', 'ai' => 'AI'];
 
         return redirect()->to(route('superadmin.settings.index') . '#' . $section)
             ->with('success', $labels[$section] . ' settings saved.');
@@ -95,6 +101,47 @@ class SettingsController extends Controller
 
         return redirect()->to(route('superadmin.settings.index') . '#email')
             ->with('success', 'Test email sent to ' . $request->input('test_email') . '.');
+    }
+
+    /** Check the saved platform AI key with one tiny request. */
+    public function testAi(PlatformSettings $settings, \App\Ai\AiService $ai)
+    {
+        $back = redirect()->to(route('superadmin.settings.index') . '#ai');
+        if (! $settings->get('ai_api_key')) {
+            return $back->with('error', 'Save an AI API key first.');
+        }
+
+        $provider = $settings->get('ai_provider', 'openai');
+        try {
+            $ai->test($provider, (string) $settings->get('ai_model'), $settings->get('ai_api_key'), null, auth()->id());
+        } catch (\App\Ai\AiException $e) {
+            return $back->with('error', $e->getMessage());
+        }
+
+        return $back->with('success', 'Connected to ' . \App\Ai\AiClient::label($provider) . ' (' . ($settings->get('ai_model') ?: \App\Ai\AiClient::defaultModel($provider)) . ').');
+    }
+
+    private function aiValues(Request $request, PlatformSettings $settings): array
+    {
+        $data = $request->validate([
+            'ai_provider' => ['required', Rule::in(array_keys(\App\Ai\AiClient::PROVIDERS))],
+            'ai_model' => ['nullable', 'string', 'max:100', 'regex:/^[A-Za-z0-9._:\/-]+$/'],
+            'ai_api_key' => ['nullable', 'string', 'max:500'],
+            'ai_monthly_limit' => ['nullable', 'integer', 'min:0', 'max:10000000'],
+        ], ['ai_model.regex' => 'The model name can only contain letters, numbers, dots, dashes, colons and slashes.']);
+
+        // Blank key keeps the saved one, unless "remove" is ticked. A new provider needs a new key.
+        if (($data['ai_api_key'] ?? '') === '') {
+            unset($data['ai_api_key']);
+            if ($request->boolean('clear_ai_api_key') || $data['ai_provider'] !== $settings->get('ai_provider', 'openai')) {
+                $settings->forget('ai_api_key');
+            }
+        }
+        if (empty($data['ai_monthly_limit'])) {
+            $data['ai_monthly_limit'] = null;
+        }
+
+        return $data;
     }
 
     private function emailValues(Request $request, PlatformSettings $settings): array
