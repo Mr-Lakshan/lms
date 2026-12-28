@@ -57,13 +57,16 @@ class PlatformSettings
         'ai_model' => null,
         'ai_api_key' => null,
         'ai_monthly_limit' => null,   // AI requests per organization per month on the platform key (empty = no limit)
+
+        // Activity log (Phase 14.1): entries older than this are deleted daily
+        'activity_log_days' => null,
     ];
 
     public const ENCRYPTED = ['mail_password', 'ai_api_key'];
     public const INTEGERS = [
         'mail_port', 'upload_thumbnail_kb', 'upload_image_kb', 'upload_pdf_kb', 'upload_video_kb',
         'upload_logo_kb', 'upload_avatar_kb', 'upload_import_kb', 'assignment_max_file_kb', 'storage_quota_mb',
-        'ai_monthly_limit',
+        'ai_monthly_limit', 'activity_log_days',
     ];
     public const ARRAYS = ['languages'];
 

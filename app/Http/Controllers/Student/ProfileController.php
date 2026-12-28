@@ -78,6 +78,7 @@ class ProfileController extends Controller
         ]);
 
         $request->user()->update(['password' => Hash::make($validated['password'])]);
+        \App\Support\ActivityLog::record('auth.password_changed', $request->user(), 'Changed password');
 
         return redirect()->route('student.profile')->with('success', 'Password changed.');
     }

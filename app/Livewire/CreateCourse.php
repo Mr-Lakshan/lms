@@ -73,16 +73,22 @@ class CreateCourse extends Component
     // 🧠 Learning: Save course
     public function mount()
     {
+        abort_unless(auth()->user()->hasPermission('courses.create'), 403, 'Your role doesn\'t allow creating courses.');
         // Default: a teacher creating a course teaches it; an admin picks (defaults to themselves).
         $this->teacher_id = auth()->id();
     }
 
     public function save(MediaService $media)
     {
+        abort_unless(auth()->user()->hasPermission('courses.create'), 403);
         $validated = $this->validate();
 
         if (! $this->assertValidTeacher()) {
             return;
+        }
+        // Without "Publish courses" a new course stays a draft.
+        if (! auth()->user()->hasPermission('courses.publish')) {
+            $validated['status'] = 'draft';
         }
 
         try {
@@ -120,8 +126,8 @@ class CreateCourse extends Component
     /** Users who can be assigned as teacher of a course in this organization. */
     protected function teacherOptions()
     {
-        // A teacher can only create/edit courses taught by themselves.
-        if (auth()->user()->isTeacher()) {
+        // A teacher can only create/edit courses taught by themselves (unless they may manage all courses).
+        if (auth()->user()->isTeacher() && ! auth()->user()->hasPermission('courses.manage_all')) {
             return User::whereKey(auth()->id())->get(['id', 'name', 'role']);
         }
 

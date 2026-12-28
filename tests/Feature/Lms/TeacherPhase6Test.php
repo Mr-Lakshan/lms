@@ -87,7 +87,7 @@ class TeacherPhase6Test extends TestCase
             $this->get(route($name))->assertRedirect();
         }
 
-        $this->post(route('admin.courses.enroll', $this->mine), ['user_ids' => [$this->student->id]])->assertRedirect();
+        $this->post(route('admin.courses.enroll', $this->mine), ['user_ids' => [$this->student->id]])->assertForbidden(); // Phase 14.1: needs the "Enroll students" permission
         $this->assertDatabaseMissing('enrollments', ['user_id' => $this->student->id, 'course_id' => $this->mine->id]);
     }
 

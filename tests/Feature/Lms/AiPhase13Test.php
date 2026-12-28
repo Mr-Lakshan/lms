@@ -355,6 +355,16 @@ class AiPhase13Test extends TestCase
             $this->assertSame('Google Gemini doesn\'t know the model "nope": models/nope is not found', $e->getMessage());
         }
 
+        // Connection problems show the reason, with a hint for SSL certificate errors.
+        Http::fake(['api.openai.com/*' => fn () => throw new \Illuminate\Http\Client\ConnectionException('cURL error 60: SSL certificate problem: unable to get local issuer certificate (see https://curl.haxx.se/libcurl/c/libcurl-errors.html) for https://api.openai.com/v1/chat/completions')]);
+        try {
+            (new AiClient('openai', 'k', 'gpt-4.1-mini'))->complete('x', [['role' => 'user', 'content' => 'y']]);
+            $this->fail('expected error');
+        } catch (AiException $e) {
+            $this->assertStringStartsWith('OpenAI (ChatGPT) could not be reached (cURL error 60: SSL certificate problem: unable to get local issuer certificate).', $e->getMessage());
+            $this->assertStringContainsString('curl.cainfo', $e->getMessage());
+        }
+
         $claude = new AiClient('anthropic', 'a-key', 'claude-haiku-5-5');
         $this->assertSame(['score' => 3], AiClient::decodeJson($claude->complete('sys', [['role' => 'user', 'content' => 'q']])['text']));
         Http::assertSent(fn (HttpRequest $r) => $r->url() === 'https://api.anthropic.com/v1/messages' && $r->hasHeader('anthropic-version', '2023-06-01') && $r['max_tokens'] === 800);

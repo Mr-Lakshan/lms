@@ -15,3 +15,6 @@ Artisan::command('inspire', function () {
 
 // LMS: remind students 3 days before their plan ends (needs the scheduler cron).
 \Illuminate\Support\Facades\Schedule::command('lms:subscription-reminders')->dailyAt('09:10')->withoutOverlapping();
+
+// LMS: delete activity log entries older than the retention period (System Settings → Security, default 365 days).
+\Illuminate\Support\Facades\Schedule::command('lms:prune-activity')->dailyAt('03:20')->withoutOverlapping();

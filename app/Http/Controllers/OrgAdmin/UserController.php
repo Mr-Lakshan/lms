@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\OrgAdmin;
 
+use App\Support\ActivityLog;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -45,7 +46,9 @@ class UserController extends Controller
     public function create()
     {
         $organization = auth()->user()->organization;
-        return view('orgadmin.users.create', compact('organization'));
+        $staffRoles = $this->staffRoles();
+
+        return view('orgadmin.users.create', compact('organization', 'staffRoles'));
     }
 
     public function store(Request $request)
@@ -57,13 +60,16 @@ class UserController extends Controller
             'role' => ['required', 'in:org_admin,teacher,student'],
             'phone' => ['nullable', 'string', 'max:20'],
             'is_active' => ['boolean'],
+            'staff_role_id' => $this->staffRoleRule(),
         ]);
+        $validated['staff_role_id'] = $validated['role'] === 'teacher' ? ($validated['staff_role_id'] ?? null) : null;
 
         $validated['organization_id'] = auth()->user()->organization_id;
         $validated['password'] = Hash::make($validated['password']);
         $validated['is_active'] = $request->has('is_active');
 
-        User::create($validated);
+        $user = User::forceCreate($validated);
+        ActivityLog::record('user.created', $user, "Created {$this->roleName($user)} {$user->name} ({$user->email})");
 
         return redirect()->route('admin.users.index')
             ->with('success', 'User created successfully!');
@@ -80,7 +86,9 @@ class UserController extends Controller
     {
         $this->authorizeOrganization($user);
 
-        return view('orgadmin.users.edit', compact('user'));
+        $staffRoles = $this->staffRoles();
+
+        return view('orgadmin.users.edit', compact('user', 'staffRoles'));
     }
 
     public function update(Request $request, User $user)
@@ -93,7 +101,9 @@ class UserController extends Controller
             'role' => ['required', 'in:org_admin,teacher,student'],
             'phone' => ['nullable', 'string', 'max:20'],
             'is_active' => ['boolean'],
+            'staff_role_id' => $this->staffRoleRule(),
         ]);
+        $validated['staff_role_id'] = $validated['role'] === 'teacher' ? ($validated['staff_role_id'] ?? null) : null;
 
         $validated['is_active'] = $request->has('is_active');
 
@@ -105,7 +115,16 @@ class UserController extends Controller
             $validated['password'] = Hash::make($request->password);
         }
 
-        $user->update($validated);
+        $before = $user->only(['name', 'email', 'role', 'staff_role_id', 'is_active', 'phone']);
+        $user->forceFill($validated)->save();
+        $changed = ActivityLog::changedKeys($before, $user->only(array_keys($before)));
+        if ($request->filled('password')) {
+            $changed[] = 'password';
+        }
+        if ($changed) {
+            ActivityLog::record('user.updated', $user, "Changed {$user->name}: " . implode(', ', $changed), ['changed' => $changed,
+                'role' => $before['role'] !== $user->role ? [$before['role'], $user->role] : null]);
+        }
 
         return redirect()->route('admin.users.index')
             ->with('success', 'User updated successfully!');
@@ -127,6 +146,7 @@ class UserController extends Controller
             ->update(['teacher_id' => auth()->id()]);
 
         $user->delete();
+        ActivityLog::record('user.deleted', null, "Deleted {$this->roleName($user)} {$user->name} ({$user->email})", ['user_id' => $user->id]);
 
         $message = 'User deleted successfully!';
         if ($reassigned) {
@@ -149,6 +169,7 @@ class UserController extends Controller
         }
 
         $user->update(['is_active' => ! $user->is_active]);
+        ActivityLog::record('user.updated', $user, ($user->is_active ? 'Activated ' : 'Deactivated ') . $user->name, ['changed' => ['is_active']]);
 
         return back()->with('success', 'User status updated successfully!');
     }
@@ -278,6 +299,9 @@ class UserController extends Controller
 
         fclose($handle);
 
+        if ($created > 0) {
+            ActivityLog::record('user.imported', null, "Imported {$created} " . str('user')->plural($created) . ' from a CSV file', ['count' => $created]);
+        }
         $summary = "{$created} user(s) imported successfully.";
         if ($skipped > 0) {
             $summary .= " {$skipped} row(s) skipped.";
@@ -295,6 +319,32 @@ class UserController extends Controller
     }
 
     // Helper method to check organization
+    /** Settings → Users → edit: "Reset two-factor" (lost phone and recovery codes). */
+    public function resetTwoFactor(User $user, \App\Security\TwoFactor $twoFactor)
+    {
+        $this->authorizeOrganization($user);
+        abort_if($user->id === auth()->id(), 403, 'Use your own security page to change your two-factor sign-in.');
+        $twoFactor->disable($user, auth()->user());
+
+        return back()->with('success', "Two-factor sign-in was reset for {$user->name}.");
+    }
+
+    private function staffRoles()
+    {
+        return \App\Models\StaffRole::where('organization_id', auth()->user()->organization_id)->where('is_default', false)->orderBy('name')->get();
+    }
+
+    private function staffRoleRule(): array
+    {
+        return ['nullable', 'integer', \Illuminate\Validation\Rule::exists('staff_roles', 'id')
+            ->where('organization_id', auth()->user()->organization_id)->where('is_default', 0)];
+    }
+
+    private function roleName(User $user): string
+    {
+        return ['org_admin' => 'administrator', 'teacher' => 'teacher', 'student' => 'student'][$user->role] ?? $user->role;
+    }
+
     private function authorizeOrganization(User $user)
     {
         if ($user->organization_id !== auth()->user()->organization_id) {

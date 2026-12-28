@@ -160,6 +160,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                                 </svg>
                             </div>
+                    @include('orgadmin.users._staff-role', ['current' => null])
                         </div>
                         @error('role')
                             <p class="mt-2 text-sm text-red-600 flex items-center">

@@ -52,13 +52,31 @@ class AiClient
                 'anthropic' => $this->anthropic($system, $messages, $maxTokens),
                 'gemini' => $this->gemini($system, $messages, $maxTokens, $json),
             };
-        } catch (ConnectionException) {
-            throw new AiException(self::label($this->provider) . ' could not be reached. Please try again.');
+        } catch (ConnectionException $e) {
+            throw new AiException($this->unreachable($e));
         } catch (\Illuminate\Http\Client\RequestException $e) {
             // Some servers' proxies / firewalls answer for the provider (e.g. 403 on CONNECT).
             $this->failIfError($e->response);
-            throw new AiException(self::label($this->provider) . ' could not be reached. Please try again.');
+            throw new AiException($this->unreachable($e));
         }
+    }
+
+    /** "Could not be reached" with the real reason (logged in full), e.g. an SSL certificate problem. */
+    private function unreachable(\Throwable $e): string
+    {
+        \Illuminate\Support\Facades\Log::warning('AI provider unreachable', ['provider' => $this->provider, 'error' => $e->getMessage()]);
+
+        $error = $e->getMessage();
+        $hint = match (true) {
+            str_contains($error, 'cURL error 60') || str_contains($error, 'SSL certificate') =>
+                " This server's PHP can't verify SSL certificates: set curl.cainfo and openssl.cafile in php.ini to a cacert.pem file (https://curl.se/ca/cacert.pem), then restart PHP.",
+            str_contains($error, 'cURL error 28') || str_contains($error, 'timed out') => ' The request timed out.',
+            str_contains($error, 'cURL error 6') || str_contains($error, 'resolve host') => " This server can't look up the provider's address (no internet or DNS).",
+            default => '',
+        };
+        $reason = preg_match('/cURL error \d+: [^(]+/', $error, $m) ? trim($m[0]) : \Illuminate\Support\Str::limit($error, 160);
+
+        return self::label($this->provider) . ' could not be reached (' . $reason . ').' . $hint;
     }
 
     private function http()

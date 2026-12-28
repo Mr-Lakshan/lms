@@ -53,6 +53,7 @@ class SettingsController extends Controller
             'general' => $request->validate([
                 'platform_name' => ['nullable', 'string', 'max:100'],
                 'support_email' => ['nullable', 'email', 'max:255'],
+                'activity_log_days' => ['nullable', 'integer', 'min:30', 'max:3650'],
             ]),
 
             'email' => $this->emailValues($request, $settings),
@@ -72,9 +73,14 @@ class SettingsController extends Controller
             default => abort(404),
         };
 
+        $before = collect(array_keys($values))->mapWithKeys(fn ($k) => [$k => $settings->get($k)])->all();
         $settings->save($values);
 
         $labels = ['general' => 'General', 'email' => 'Email', 'uploads' => 'Upload limit', 'regional' => 'Date & time', 'language' => 'Language', 'ai' => 'AI'];
+        $changed = \App\Support\ActivityLog::changedKeys($before, $values);
+        if ($changed || $request->boolean('clear_ai_api_key')) {
+            \App\Support\ActivityLog::record('settings.updated', null, "Changed system settings ({$labels[$section]}): " . implode(', ', $changed ?: ['ai_api_key']), ['section' => $section, 'changed' => $changed]);
+        }
 
         return redirect()->to(route('superadmin.settings.index') . '#' . $section)
             ->with('success', $labels[$section] . ' settings saved.');

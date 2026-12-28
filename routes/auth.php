@@ -22,6 +22,11 @@ Route::middleware('guest')->group(function () {
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
 
+    // Two-factor sign-in, second step (Phase 14.1)
+    Route::get('two-factor-challenge', [\App\Http\Controllers\Security\TwoFactorChallengeController::class, 'show'])->name('two-factor.challenge');
+    Route::post('two-factor-challenge', [\App\Http\Controllers\Security\TwoFactorChallengeController::class, 'store'])->middleware('throttle:20,1,two-factor');
+    Route::post('two-factor-challenge/email', [\App\Http\Controllers\Security\TwoFactorChallengeController::class, 'email'])->middleware('throttle:6,1,two-factor-email')->name('two-factor.email');
+
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
 
@@ -33,6 +38,13 @@ Route::middleware('guest')->group(function () {
 
     Route::post('reset-password', [NewPasswordController::class, 'store'])
         ->name('password.store');
+});
+
+Route::middleware('auth')->prefix('security/two-factor')->name('two-factor.')->controller(\App\Http\Controllers\Security\TwoFactorController::class)->group(function () {
+    Route::get('/', 'show')->name('show');
+    Route::post('/', 'enable')->middleware('throttle:10,1')->name('enable');
+    Route::post('/recovery-codes', 'recoveryCodes')->middleware('throttle:10,1')->name('recovery-codes');
+    Route::delete('/', 'disable')->middleware('throttle:10,1')->name('disable');
 });
 
 Route::middleware('auth')->group(function () {

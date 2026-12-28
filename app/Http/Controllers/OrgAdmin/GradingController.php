@@ -181,6 +181,9 @@ class GradingController extends Controller
             $attempt->update(['graded_by' => auth()->id(), 'graded_at' => now()]);
         }
 
+        \App\Support\ActivityLog::record('grading.quiz', $attempt, 'Graded ' . ($attempt->user?->name ?? 'a student') . "'s answers in \"" . ($attempt->quiz?->title ?? 'quiz') . '"'
+            . ($attempt->isGraded() ? " ({$attempt->percentage}%)" : ''), ['course_id' => $attempt->quiz?->resolveCourse()?->id]);
+
         $message = $attempt->isGraded()
             ? "Attempt graded: {$attempt->percentage}% (" . ($attempt->passed ? 'passed' : 'not passed') . ').'
             : 'Grades saved. ' . $attempt->pendingResponsesCount() . ' answer(s) still need points.';
@@ -203,8 +206,7 @@ class GradingController extends Controller
     {
         $user = auth()->user();
 
-        return Course::where('organization_id', $user->organization_id)
-            ->when($user->isTeacher(), fn ($q) => $q->where('teacher_id', $user->id));
+        return Course::manageableBy($user);
     }
 
     private function scopedAttempts(): Builder

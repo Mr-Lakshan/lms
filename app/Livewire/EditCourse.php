@@ -106,6 +106,10 @@ class EditCourse extends Component
     public function update(MediaService $media)
     {
         $validated = $this->validate();
+        // Without "Publish courses" the status can't be changed.
+        if (! auth()->user()->hasPermission('courses.publish')) {
+            $validated['status'] = $this->course->status;
+        }
 
         if (! $this->assertValidTeacher()) {
             return;
@@ -145,8 +149,8 @@ class EditCourse extends Component
     /** Users who can be assigned as teacher of a course in this organization. */
     protected function teacherOptions()
     {
-        // A teacher can only create/edit courses taught by themselves.
-        if (auth()->user()->isTeacher()) {
+        // A teacher can only create/edit courses taught by themselves (unless they may manage all courses).
+        if (auth()->user()->isTeacher() && ! auth()->user()->hasPermission('courses.manage_all')) {
             return User::whereKey(auth()->id())->get(['id', 'name', 'role']);
         }
 

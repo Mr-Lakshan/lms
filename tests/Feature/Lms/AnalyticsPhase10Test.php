@@ -158,7 +158,7 @@ class AnalyticsPhase10Test extends TestCase
         $this->assertSame('dropped', $enrollment->fresh()->status);
         $this->assertEquals(250, (float) $enrollment->fresh()->amount_paid);
 
-        $this->actingAs($this->teacher)->patch(route('admin.courses.enrollments.update', [$this->paid, $enrollment]), ['amount_paid' => 0])->assertRedirect();
+        $this->actingAs($this->teacher)->patch(route('admin.courses.enrollments.update', [$this->paid, $enrollment]), ['amount_paid' => 0])->assertForbidden(); // Phase 14.1: 403 instead of a redirect
         $this->assertEquals(250, (float) $enrollment->fresh()->amount_paid);
     }
 

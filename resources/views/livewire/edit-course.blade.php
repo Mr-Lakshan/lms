@@ -85,12 +85,16 @@
                     <select 
                         id="status"
                         wire:model="status"
-                        class="block w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition duration-150"
+                        @disabled(! auth()->user()->hasPermission('courses.publish'))
+                        class="block w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition duration-150 disabled:bg-gray-100 disabled:text-gray-500"
                     >
                         <option value="draft">Draft</option>
                         <option value="published">Published</option>
                         <option value="archived">Archived</option>
                     </select>
+                    @unless(auth()->user()->hasPermission('courses.publish'))
+                        <p class="mt-2 text-xs text-gray-500">Your role can't change the status. Ask an administrator to publish it when it's ready.</p>
+                    @endunless
                 </div>
 
                 <!-- Assigned Teacher -->

@@ -42,6 +42,7 @@ class RegisteredUserController extends Controller
         ]);
 
         event(new Registered($user));
+        \App\Support\ActivityLog::record('user.created', $user, "{$user->name} ({$user->email}) signed up", user: $user);
 
         Auth::login($user);
 

@@ -3,6 +3,8 @@
     $pendingRewards = \App\Models\RewardRedemption::where('organization_id', auth()->user()->organization_id)->where('status', 'pending')->count();
     $tabs = [
         ['admin.settings.index', 'admin.settings.*', 'Organization'],
+        ['admin.security.edit', 'admin.security.*', 'Security'],
+        ['admin.activity.index', 'admin.activity.*', 'Activity log'],
         ['admin.ai.settings', 'admin.ai.*', 'AI'],
         ['admin.gamification.settings', 'admin.gamification.settings*', 'Gamification'],
         ['admin.gamification.badges', 'admin.gamification.badges*', 'Badges'],

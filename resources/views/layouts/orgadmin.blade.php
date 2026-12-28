@@ -13,14 +13,14 @@
     $panelNavLinks = [
         ['route' => 'admin.dashboard', 'match' => 'admin.dashboard', 'label' => 'Dashboard'],
         ['route' => 'admin.analytics', 'match' => 'admin.analytics*', 'label' => 'Analytics'],
-        ['route' => 'admin.users.index', 'match' => 'admin.users.*', 'label' => 'Users'],
+        ['route' => 'admin.users.index', 'match' => ['admin.users.*', 'admin.roles.*'], 'label' => 'Users'],
         ['route' => 'admin.courses.index', 'match' => ['admin.courses.*', 'admin.lessons.*', 'admin.quizzes.*'], 'label' => 'Courses'],
         ['route' => 'admin.grading.index', 'match' => ['admin.grading.*', 'admin.assignments.*'], 'label' => 'Grading', 'badge' => auth()->user()->pendingGradingCount()],
         ['route' => 'admin.announcements.index', 'match' => ['admin.announcements.*', 'announcements.inbox'], 'label' => 'Announcements'],
         ['route' => 'messages.index', 'match' => 'messages.*', 'label' => 'Messages', 'badge' => auth()->user()->unreadConversationsCount()],
         ['route' => 'admin.payments.index', 'match' => 'admin.payments.*', 'label' => 'Payments'],
         ['route' => 'admin.media.index', 'match' => 'admin.media.*', 'label' => 'Media'],
-        ['route' => 'admin.settings.index', 'match' => ['admin.settings.*', 'admin.gamification.*', 'admin.ai.*'], 'label' => 'Settings', 'badge' => \App\Models\RewardRedemption::where('organization_id', auth()->user()->organization_id)->where('status', 'pending')->count()],
+        ['route' => 'admin.settings.index', 'match' => ['admin.settings.*', 'admin.gamification.*', 'admin.ai.*', 'admin.security.*', 'admin.activity.*'], 'label' => 'Settings', 'badge' => \App\Models\RewardRedemption::where('organization_id', auth()->user()->organization_id)->where('status', 'pending')->count()],
     ];
 @endphp
 <body class="bg-cream-100">

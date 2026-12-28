@@ -119,6 +119,7 @@ class PaymentController extends Controller
     {
         abort_unless($payment->organization_id === $this->org()->id, 404);
         $service->refund($payment);
+        \App\Support\ActivityLog::record('payment.refunded', $payment, 'Refunded ' . $payment->formattedTotal() . ' to ' . ($payment->user?->name ?? 'a student') . " ({$payment->description})");
 
         return back()->with('success', 'Refund of ' . $payment->formattedTotal() . ' sent through ' . $payment->gatewayName() . '. '
             . ($payment->purpose === 'course' ? 'The student was removed from the course.' : 'The plan period was taken off.'));

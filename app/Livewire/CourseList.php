@@ -53,11 +53,11 @@ class CourseList extends Component
     public function deleteCourse()
     {
         try {
-            abort_unless(auth()->user()->isOrgAdmin(), 403, 'Only administrators can delete courses.');
+            abort_unless(auth()->user()->hasPermission('courses.delete'), 403, 'Your role doesn\'t allow deleting courses.');
             $course = Course::findOrFail($this->courseToDelete);
 
-            // Check if user has permission (same organization)
-            if ($course->organization_id !== auth()->user()->organization_id) {
+            // Same organization, and (for teachers) a course they manage
+            if (! $course->isManageableBy(auth()->user())) {
                 session()->flash('error', 'Unauthorized action.');
                 return;
             }
@@ -67,6 +67,7 @@ class CourseList extends Component
 
             // Delete course
             $course->delete();
+            \App\Support\ActivityLog::record('course.deleted', $course, "Deleted course \"{$course->title}\"");
 
             // Reset properties
             $this->confirmingDeletion = false;
@@ -83,6 +84,7 @@ class CourseList extends Component
     // Duplicate a course with all chapters, lessons, quizzes, questions and files.
     public function duplicateCourse($courseId, CourseDuplicator $duplicator)
     {
+        abort_unless(auth()->user()->hasPermission('courses.create'), 403, 'Your role doesn\'t allow creating courses.');
         $course = Course::manageableBy(auth()->user())->find($courseId);
 
         if (! $course) {

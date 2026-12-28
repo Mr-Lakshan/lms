@@ -197,6 +197,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                                 </svg>
                             </div>
+                    @include('orgadmin.users._staff-role', ['current' => $user->staff_role_id])
                         </div>
                         @error('role')
                             <p class="mt-2 text-sm text-red-600 flex items-center">
@@ -322,6 +323,24 @@
                 </button>
             </div>
         </form>
+
+        {{-- Two-factor sign-in (Phase 14.1) --}}
+        @php $tfOn = app(\App\Security\TwoFactor::class)->enabled($user); @endphp
+        <div class="mt-8 pt-6 border-t border-gray-200 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <h3 class="text-sm font-semibold text-gray-900">Two-factor sign-in</h3>
+                <p class="text-sm text-gray-600">
+                    @if($tfOn) On since @date($user->two_factor_confirmed_at). If they lost their phone and recovery codes, reset it so they can set it up again.
+                    @else Off. @endif
+                </p>
+            </div>
+            @if($tfOn && $user->id !== auth()->id())
+            <form method="POST" action="{{ route('admin.users.two-factor.reset', $user) }}" onsubmit="return confirm('Reset two-factor sign-in for {{ addslashes($user->name) }}? They will sign in with only their password until they set it up again.')">
+                @csrf
+                <button type="submit" class="px-4 py-2 border border-red-300 text-red-700 rounded-lg text-sm font-medium hover:bg-red-50">Reset two-factor</button>
+            </form>
+            @endif
+        </div>
     </div>
 </div>
 @endsection

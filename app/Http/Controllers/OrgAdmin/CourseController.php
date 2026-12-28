@@ -71,11 +71,12 @@ class CourseController extends Controller
             ->pluck('total', 'status');
 
         $stats = self::courseStats($course);
-        $canEnroll = auth()->user()->isOrgAdmin();
+        $canEnroll = auth()->user()->hasPermission('students.enroll');
         // Show the "Paid" column for paid courses, or when someone was charged before the course went free.
         $showPaid = (float) $course->price > 0 || $course->enrollments()->where('amount_paid', '>', 0)->exists();
+        $canEditAmount = auth()->user()->isOrgAdmin();
 
-        return view('orgadmin.courses.students', compact('course', 'enrollments', 'available', 'counts', 'lessonStats', 'certificates', 'stats', 'canEnroll', 'showPaid'));
+        return view('orgadmin.courses.students', compact('course', 'enrollments', 'available', 'counts', 'lessonStats', 'certificates', 'stats', 'canEnroll', 'showPaid', 'canEditAmount'));
     }
 
     public function enroll(Request $request, Course $course, ProgressService $progress)
@@ -109,9 +110,14 @@ class CourseController extends Controller
             }
         }
 
-        foreach (\App\Models\User::whereIn('id', $toAdd)->get() as $student) {
+        $added = \App\Models\User::whereIn('id', $toAdd)->get();
+        foreach ($added as $student) {
             $progress->enroll($student, $course, auth()->user());
             $student->notify(new \App\Notifications\EnrolledNotification($course));
+        }
+        if ($added->isNotEmpty()) {
+            \App\Support\ActivityLog::record('enrollment.added', $course, 'Enrolled ' . $added->pluck('name')->take(5)->implode(', ')
+                . ($added->count() > 5 ? ' and ' . ($added->count() - 5) . ' more' : '') . " in \"{$course->title}\"", ['count' => $added->count()]);
         }
 
         return back()->with('success', count($toAdd) . ' ' . str('student')->plural(count($toAdd)) . ' enrolled.');
@@ -127,15 +133,18 @@ class CourseController extends Controller
             'amount_paid' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
         ]);
 
-        // Amount charged for this student (discounts, scholarships). Feeds revenue reports.
+        // Amount charged for this student (discounts, scholarships). Feeds revenue reports. Admins only.
         if ($request->has('amount_paid')) {
+            abort_unless(auth()->user()->isOrgAdmin(), 403, 'Only administrators can change the amount paid.');
             $enrollment->update(['amount_paid' => round((float) ($validated['amount_paid'] ?? 0), 2)]);
+            \App\Support\ActivityLog::record('enrollment.changed', $course, 'Set amount paid for ' . ($enrollment->user?->name ?? 'a student') . " in \"{$course->title}\" to " . $enrollment->amount_paid);
         }
 
         if (empty($validated['status'])) {
             return back()->with('success', 'Amount updated.');
         }
 
+        \App\Support\ActivityLog::record('enrollment.changed', $course, 'Changed ' . ($enrollment->user?->name ?? 'a student') . "'s enrollment in \"{$course->title}\" to {$validated['status']}");
         $enrollment->update([
             'status' => $validated['status'],
             'completed_at' => $validated['status'] === 'completed' ? ($enrollment->completed_at ?? now()) : null,
@@ -156,6 +165,7 @@ class CourseController extends Controller
 
         $name = $enrollment->user->name ?? 'Student';
         $enrollment->delete();
+        \App\Support\ActivityLog::record('enrollment.removed', $course, "Removed {$name} from \"{$course->title}\"");
 
         return back()->with('success', "{$name} was removed from the course.");
     }

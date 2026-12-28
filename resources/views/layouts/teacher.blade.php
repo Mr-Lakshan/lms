@@ -10,16 +10,20 @@
 </head>
 
 @php
-    $panelNavLinks = [
+    // Phase 14.1: items depend on the teacher's staff role permissions.
+    $can = fn (string $permission) => auth()->user()->hasPermission($permission);
+    $panelNavLinks = array_values(array_filter([
         ['route' => 'teacher.dashboard', 'match' => 'teacher.dashboard', 'label' => 'Dashboard'],
-        ['route' => 'admin.courses.index', 'match' => 'admin.courses.*', 'label' => 'My Courses'],
-        ['route' => 'admin.grading.index', 'match' => ['admin.grading.*', 'admin.assignments.*'], 'label' => 'Grading', 'badge' => auth()->user()->pendingGradingCount()],
-        ['route' => 'admin.reports.index', 'match' => 'admin.reports.*', 'label' => 'Reports'],
-        ['route' => 'admin.announcements.index', 'match' => ['admin.announcements.*', 'announcements.inbox'], 'label' => 'Announcements'],
-        ['route' => 'admin.live-classes.index', 'match' => 'admin.live-classes.*', 'label' => 'Live Classes'],
+        ['route' => 'admin.courses.index', 'match' => 'admin.courses.*', 'label' => $can('courses.manage_all') ? 'Courses' : 'My Courses'],
+        $can('grading') ? ['route' => 'admin.grading.index', 'match' => ['admin.grading.*', 'admin.assignments.*'], 'label' => 'Grading', 'badge' => auth()->user()->pendingGradingCount()] : null,
+        $can('reports.view') ? ['route' => 'admin.reports.index', 'match' => 'admin.reports.*', 'label' => 'Reports'] : null,
+        $can('announcements.send')
+            ? ['route' => 'admin.announcements.index', 'match' => ['admin.announcements.*', 'announcements.inbox'], 'label' => 'Announcements']
+            : ['route' => 'announcements.inbox', 'match' => 'announcements.inbox', 'label' => 'Announcements'],
+        $can('live_classes.manage') ? ['route' => 'admin.live-classes.index', 'match' => 'admin.live-classes.*', 'label' => 'Live Classes'] : null,
         ['route' => 'forum.overview', 'match' => 'forum.*', 'label' => 'Discussions'],
         ['route' => 'messages.index', 'match' => 'messages.*', 'label' => 'Messages', 'badge' => auth()->user()->unreadConversationsCount()],
-    ];
+    ]));
 @endphp
 <body class="bg-cream-100">
     <div class="min-h-screen">

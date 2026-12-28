@@ -24,6 +24,8 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
     ];
 
     protected function casts(): array
@@ -35,6 +37,9 @@ class User extends Authenticatable
             'notification_preferences' => 'array',
             'points' => 'integer',
             'last_active_on' => 'date',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at' => 'datetime',
         ];
     }
 
@@ -103,6 +108,9 @@ class User extends Authenticatable
             return 0;
         }
 
+        if (! $this->hasPermission('grading')) {
+            return 0;
+        }
         $courseIds = Course::manageableBy($this)->pluck('id');
 
         return QuizAttempt::pendingReview()->whereHas('quiz', fn ($q) => $q->whereIn('course_id', $courseIds))->count()
@@ -155,6 +163,21 @@ class User extends Authenticatable
     }
 
     // Role Check Methods
+    /** Staff role (Phase 14.1); teachers without one use the organization's built-in Teacher role. */
+    public function staffRole()
+    {
+        return $this->belongsTo(StaffRole::class);
+    }
+
+    /** Teacher permissions worked out once per request (see StaffPermissions::forTeacher). */
+    public ?array $permissionMemo = null;
+
+    /** Fine-grained permission check (see App\Support\StaffPermissions). Admins always pass. */
+    public function hasPermission(string $permission): bool
+    {
+        return \App\Support\StaffPermissions::allows($this, $permission);
+    }
+
     public function isSuperAdmin()
     {
         return $this->role === 'super_admin';

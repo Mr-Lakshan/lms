@@ -36,6 +36,10 @@
                                 class="inline-flex items-center px-1 pt-1 border-b-2 {{ request()->routeIs('superadmin.settings.*') ? 'border-primary-600 text-gray-900' : 'border-transparent text-gray-500 hover:text-primary-600 hover:border-primary-300' }} text-sm font-medium transition duration-150">
                                 System Settings
                             </a>
+                            <a href="{{ route('superadmin.activity.index') }}"
+                                class="inline-flex items-center px-1 pt-1 border-b-2 {{ request()->routeIs('superadmin.activity.*') ? 'border-primary-600 text-gray-900' : 'border-transparent text-gray-500 hover:text-primary-600 hover:border-primary-300' }} text-sm font-medium transition duration-150">
+                                Activity Log
+                            </a>
                         </div>
                     </div>
 
@@ -43,7 +47,7 @@
                     <div class="hidden sm:flex sm:items-center sm:ml-6">
                         <div class="ml-3 relative">
                             <div class="flex items-center space-x-4">
-                                <span class="text-sm font-medium text-gray-700">{{ auth()->user()->name }}</span>
+                                <a href="{{ route('profile.edit') }}" class="text-sm font-medium text-gray-700 hover:text-primary-600" title="{{ __('Profile & security') }}">{{ auth()->user()->name }}</a>
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
                                     <button type="submit" class="text-sm text-gray-500 hover:text-primary-600 transition duration-150">

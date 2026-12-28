@@ -49,6 +49,12 @@
                             <input id="support_email" name="support_email" type="email" value="{{ $val('support_email') }}" placeholder="support@example.com" class="{{ $input }}">
                             <p class="{{ $help }}">Shown on the login page and at the bottom of notification emails. Empty = not shown.</p>
                         </div>
+                        <div>
+                            <label for="activity_log_days" class="{{ $label }}">Keep activity log for (days)</label>
+                            <input id="activity_log_days" name="activity_log_days" type="number" min="30" max="3650" value="{{ $val('activity_log_days') }}" placeholder="365" class="{{ $input }}">
+                            <p class="{{ $help }}">Older sign-in and change records are deleted every night. 30 to 3650 days; empty = 365.</p>
+                            @error('activity_log_days')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                        </div>
                     </div>
                     <div class="flex justify-end"><button type="submit" class="{{ $save }}">Save general settings</button></div>
                 </form>

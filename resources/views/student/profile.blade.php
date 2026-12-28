@@ -117,6 +117,11 @@
         </div>
     </div>
 
+    <!-- Two-factor sign-in -->
+    <div class="bg-white rounded-lg shadow-sm p-6">
+        @include('partials.two-factor-status')
+    </div>
+
     <!-- Language & region -->
     <div class="bg-white rounded-lg shadow-sm p-6">
         @include('partials.regional-preferences-form')

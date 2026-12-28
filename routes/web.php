@@ -52,6 +52,8 @@ Route::get('/dashboard', function () {
 
 // Super Admin Routes
 Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('superadmin.')->group(function () {
+    Route::get('/activity', [\App\Http\Controllers\ActivityLogController::class, 'index'])->name('activity.index');
+    Route::get('/activity/export', [\App\Http\Controllers\ActivityLogController::class, 'export'])->name('activity.export');
     Route::get('/dashboard', [SuperAdminDashboard::class, 'index'])->name('dashboard');
     Route::resource('organizations', OrganizationController::class);
 
@@ -148,7 +150,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 // Grading (org admins see the whole organization; teachers see their own courses)
-Route::middleware(['auth', 'role:org_admin,teacher'])->prefix('admin/grading')->name('admin.grading.')->group(function () {
+Route::middleware(['auth', 'role:org_admin,teacher', 'permission:grading'])->prefix('admin/grading')->name('admin.grading.')->group(function () {
     // AI grading suggestions (Phase 13.5)
     Route::middleware('throttle:30,1')->controller(\App\Http\Controllers\OrgAdmin\AiGradingController::class)->group(function () {
         Route::post('/ai/responses/{response}', 'response')->name('ai.response');
@@ -222,6 +224,18 @@ Route::middleware(['auth', 'role:org_admin'])->prefix('admin')->name('admin.')->
     Route::get('/users/import/template', [UserController::class, 'downloadTemplate'])->name('users.import.template');
     Route::post('/users/import', [UserController::class, 'import'])->name('users.import');
     Route::patch('/users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
+    Route::post('/users/{user}/two-factor/reset', [UserController::class, 'resetTwoFactor'])->name('users.two-factor.reset');
+    // Staff roles & permissions, security settings, activity log (Phase 14.1)
+    Route::prefix('roles')->name('roles.')->controller(\App\Http\Controllers\OrgAdmin\StaffRoleController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::put('/{staffRole}', 'update')->name('update');
+        Route::delete('/{staffRole}', 'destroy')->name('destroy');
+    });
+    Route::get('/security', [\App\Http\Controllers\OrgAdmin\SecurityController::class, 'edit'])->name('security.edit');
+    Route::put('/security', [\App\Http\Controllers\OrgAdmin\SecurityController::class, 'update'])->name('security.update');
+    Route::get('/activity', [\App\Http\Controllers\ActivityLogController::class, 'index'])->name('activity.index');
+    Route::get('/activity/export', [\App\Http\Controllers\ActivityLogController::class, 'export'])->name('activity.export');
 
     Route::resource('users', UserController::class);
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
@@ -233,10 +247,6 @@ Route::middleware(['auth', 'role:org_admin'])->prefix('admin')->name('admin.')->
     Route::post('/media/sync', [MediaController::class, 'sync'])->name('media.sync');
     Route::post('/media/cleanup', [MediaController::class, 'cleanup'])->name('media.cleanup');
 
-    // Enrolling / removing students stays with org admins
-    Route::post('/courses/{course}/students', [CourseController::class, 'enroll'])->name('courses.enroll');
-    Route::patch('/courses/{course}/enrollments/{enrollment}', [CourseController::class, 'updateEnrollment'])->name('courses.enrollments.update');
-    Route::delete('/courses/{course}/enrollments/{enrollment}', [CourseController::class, 'unenroll'])->name('courses.enrollments.destroy');
 });
 
 /*
@@ -246,7 +256,7 @@ Route::middleware(['auth', 'role:org_admin'])->prefix('admin')->name('admin.')->
 */
 Route::middleware(['auth', 'role:org_admin,teacher'])->prefix('admin')->name('admin.')->group(function () {
     // Live classes (Phase 13.2)
-    Route::prefix('live-classes')->name('live-classes.')->controller(\App\Http\Controllers\OrgAdmin\LiveClassController::class)->group(function () {
+    Route::prefix('live-classes')->name('live-classes.')->middleware('permission:live_classes.manage')->controller(\App\Http\Controllers\OrgAdmin\LiveClassController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/new', 'create')->name('create');
         Route::post('/', 'store')->name('store');
@@ -263,7 +273,7 @@ Route::middleware(['auth', 'role:org_admin,teacher'])->prefix('admin')->name('ad
     });
 
     Route::get('/courses', fn () => view('orgadmin.courses.index'))->name('courses.index');
-    Route::get('/courses/create', fn () => view('orgadmin.courses.create'))->name('courses.create');
+    Route::get('/courses/create', fn () => view('orgadmin.courses.create'))->middleware('permission:courses.create')->name('courses.create');
 
     Route::get('/courses/{course}/edit', function (Course $course) {
         abort_unless($course->isManageableBy(auth()->user()), 403, 'Unauthorized action.');
@@ -275,7 +285,13 @@ Route::middleware(['auth', 'role:org_admin,teacher'])->prefix('admin')->name('ad
         return view('orgadmin.courses.content', ['course' => $course]);
     })->name('courses.content');
 
-    Route::post('/courses/{course}/duplicate', [CourseController::class, 'duplicate'])->name('courses.duplicate');
+    Route::post('/courses/{course}/duplicate', [CourseController::class, 'duplicate'])->middleware('permission:courses.create')->name('courses.duplicate');
+    // Enrolling / removing students: admins, and teachers whose role allows it (their own courses)
+    Route::middleware('permission:students.enroll')->group(function () {
+        Route::post('/courses/{course}/students', [CourseController::class, 'enroll'])->name('courses.enroll');
+        Route::patch('/courses/{course}/enrollments/{enrollment}', [CourseController::class, 'updateEnrollment'])->name('courses.enrollments.update');
+        Route::delete('/courses/{course}/enrollments/{enrollment}', [CourseController::class, 'unenroll'])->name('courses.enrollments.destroy');
+    });
     Route::get('/courses/{course}/students', [CourseController::class, 'students'])->name('courses.students');
     Route::get('/courses/{course}/students/{user}', [CourseController::class, 'studentProgress'])->name('courses.students.show');
     Route::get('/lessons/{lesson}/preview', [CourseController::class, 'previewLesson'])->name('lessons.preview');
@@ -304,31 +320,33 @@ Route::middleware(['auth', 'role:org_admin,teacher'])->prefix('admin')->name('ad
     })->name('quizzes.edit');
 
     // Course reports (teachers: own courses; admins: all)
-    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
-    Route::get('/reports/courses/{course}', [ReportController::class, 'course'])->name('reports.course');
-    Route::get('/reports/courses/{course}/students', [ReportController::class, 'students'])->name('reports.students');
+    Route::get('/reports', [ReportController::class, 'index'])->middleware('permission:reports.view')->name('reports.index');
+    Route::get('/reports/courses/{course}', [ReportController::class, 'course'])->middleware('permission:reports.view')->name('reports.course');
+    Route::get('/reports/courses/{course}/students', [ReportController::class, 'students'])->middleware('permission:reports.view')->name('reports.students');
     Route::get('/reports/courses/{course}/export/{type}', [ReportController::class, 'export'])
-        ->whereIn('type', ['lessons', 'students'])->name('reports.export');
-    Route::get('/reports/students/{user}', [ReportController::class, 'student'])->name('reports.student');
-    Route::get('/reports/students/{user}/export', [ReportController::class, 'studentExport'])->name('reports.student.export');
+        ->whereIn('type', ['lessons', 'students'])->middleware('permission:reports.view')->name('reports.export');
+    Route::get('/reports/students/{user}', [ReportController::class, 'student'])->middleware('permission:reports.view')->name('reports.student');
+    Route::get('/reports/students/{user}/export', [ReportController::class, 'studentExport'])->middleware('permission:reports.view')->name('reports.student.export');
 
     // Assignments: settings (per assignment lesson) and grading
     Route::get('/lessons/{lesson}/assignment', [AssignmentController::class, 'edit'])->name('lessons.assignment');
     Route::put('/lessons/{lesson}/assignment', [AssignmentController::class, 'update'])->name('lessons.assignment.update');
     Route::delete('/lessons/{lesson}/assignment/resource', [AssignmentController::class, 'destroyResource'])->name('lessons.assignment.resource.destroy');
-    Route::get('/assignments', [AssignmentController::class, 'index'])->name('assignments.index');
-    Route::get('/assignments/submissions/{submission}', [AssignmentController::class, 'show'])->name('assignments.submissions.show');
-    Route::put('/assignments/submissions/{submission}', [AssignmentController::class, 'grade'])->name('assignments.submissions.grade');
+    Route::get('/assignments', [AssignmentController::class, 'index'])->middleware('permission:grading')->name('assignments.index');
+    Route::get('/assignments/submissions/{submission}', [AssignmentController::class, 'show'])->middleware('permission:grading')->name('assignments.submissions.show');
+    Route::put('/assignments/submissions/{submission}', [AssignmentController::class, 'grade'])->middleware('permission:grading')->name('assignments.submissions.grade');
 
-    // Announcements
-    Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
-    Route::get('/announcements/create', [AnnouncementController::class, 'create'])->name('announcements.create');
-    Route::post('/announcements', [AnnouncementController::class, 'store'])->name('announcements.store');
-    Route::get('/announcements/{announcement}', [AnnouncementController::class, 'show'])->name('announcements.show');
-    Route::get('/announcements/{announcement}/edit', [AnnouncementController::class, 'edit'])->name('announcements.edit');
-    Route::put('/announcements/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
-    Route::post('/announcements/{announcement}/expire', [AnnouncementController::class, 'expire'])->name('announcements.expire');
-    Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
+    // Announcements (staff: write and manage)
+    Route::middleware('permission:announcements.send')->group(function () {
+        Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
+        Route::get('/announcements/create', [AnnouncementController::class, 'create'])->name('announcements.create');
+        Route::post('/announcements', [AnnouncementController::class, 'store'])->name('announcements.store');
+        Route::get('/announcements/{announcement}', [AnnouncementController::class, 'show'])->name('announcements.show');
+        Route::get('/announcements/{announcement}/edit', [AnnouncementController::class, 'edit'])->name('announcements.edit');
+        Route::put('/announcements/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
+        Route::post('/announcements/{announcement}/expire', [AnnouncementController::class, 'expire'])->name('announcements.expire');
+        Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
+    });
 });
 
 // Language & timezone chosen by the user (profile pages, every role)

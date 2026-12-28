@@ -38,6 +38,11 @@
                 <p class="mt-2 text-sm text-gray-600">Manage teachers, students, and administrators</p>
             </div>
             <div class="mt-4 sm:mt-0 flex items-center space-x-2" x-data="{ importOpen: false }">
+                <a href="{{ route('admin.roles.index') }}"
+                    class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg font-semibold text-sm text-gray-700 hover:bg-gray-50 shadow-sm">
+                    <svg class="w-5 h-5 mr-2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    Staff roles
+                </a>
                 <!-- Import CSV -->
                 <button type="button" @click="importOpen = true"
                     class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-lg font-semibold text-sm text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-600 transition duration-150 shadow-sm">

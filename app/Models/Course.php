@@ -123,14 +123,14 @@ class Course extends Model
             return false;
         }
 
-        return $user->isOrgAdmin() || ($user->isTeacher() && (int) $this->teacher_id === (int) $user->id);
+        return $user->isOrgAdmin() || ($user->isTeacher() && ((int) $this->teacher_id === (int) $user->id || $user->hasPermission('courses.manage_all')));
     }
 
     /** Courses a user may manage (all of the org for admins, own courses for teachers). */
     public function scopeManageableBy($query, User $user)
     {
         return $query->where('organization_id', $user->organization_id)
-            ->when($user->isTeacher(), fn ($q) => $q->where('teacher_id', $user->id))
+            ->when($user->isTeacher() && ! $user->hasPermission('courses.manage_all'), fn ($q) => $q->where('teacher_id', $user->id))
             ->when(! $user->isTeacher() && ! $user->isOrgAdmin(), fn ($q) => $q->whereRaw('1 = 0'));
     }
 

@@ -26,7 +26,20 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
+        // Phase 14.1: two-factor sign-in. The password was right; ask for the code before signing in
+        // (unless this browser was trusted after an earlier two-factor sign-in).
+        $user = Auth::user();
+        $twoFactor = app(\App\Security\TwoFactor::class);
+        if ($twoFactor->enabled($user) && ! $twoFactor->trustedDevice($user, $request)) {
+            Auth::guard('web')->logout();
+            $request->session()->regenerate();
+            $request->session()->put('login.2fa', ['id' => $user->id, 'remember' => $request->boolean('remember'), 'at' => now()->timestamp]);
+
+            return redirect()->route('two-factor.challenge');
+        }
+
         $request->session()->regenerate();
+        \App\Support\ActivityLog::record('auth.login', $user, 'Signed in', user: $user);
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
@@ -36,6 +49,9 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        if ($request->user()) {
+            \App\Support\ActivityLog::record('auth.logout', $request->user(), 'Signed out');
+        }
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();

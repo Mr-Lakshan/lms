@@ -18,7 +18,7 @@ class ForumAccess
 {
     public static function canModerate(?User $user, Course $course): bool
     {
-        return $user !== null && $course->isManageableBy($user);
+        return $user !== null && $course->isManageableBy($user) && $user->hasPermission('forum.moderate');
     }
 
     public static function isMember(User $user, Course $course): bool

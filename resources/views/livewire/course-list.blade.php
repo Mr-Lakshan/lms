@@ -201,7 +201,7 @@
                         </svg>
                         Edit
                     </a>
-                    @if(auth()->user()->isOrgAdmin())
+                    @if(auth()->user()->hasPermission('courses.delete'))
                     <button wire:click="confirmDelete({{ $course->id }})"
                         class="px-4 py-2 border border-red-300 text-red-600 rounded-lg hover:bg-red-50 transition duration-150 font-medium text-sm">
                         <svg class="w-4 h-4 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -218,6 +218,7 @@
                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         Students
                     </a>
+                    @if(auth()->user()->hasPermission('courses.create'))
                     <button type="button" wire:click="duplicateCourse({{ $course->id }})"
                         wire:confirm="Duplicate this course with all its chapters, lessons and quizzes?"
                         wire:loading.attr="disabled" wire:target="duplicateCourse({{ $course->id }})"
@@ -226,6 +227,7 @@
                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                         Duplicate
                     </button>
+                    @endif
                 </div>
             </div>
         </div>
@@ -258,6 +260,7 @@
                     Clear Filters
                 </button>
                 @else
+                @if(auth()->user()->hasPermission('courses.create'))
                 <a href="{{ route('admin.courses.create') }}"
                     class="inline-flex items-center px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 font-medium shadow-sm">
                     <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -266,6 +269,7 @@
                     </svg>
                     Create Your First Course
                 </a>
+                @endif
                 @endif
             </div>
         </div>

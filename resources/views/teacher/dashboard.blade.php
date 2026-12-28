@@ -22,8 +22,10 @@
             @if($user->organization?->gamificationEnabled())
             <a href="{{ route('leaderboard') }}" class="inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50">🏆 {{ __('Leaderboard') }}</a>
             @endif
-            <a href="{{ route('admin.announcements.create') }}" class="inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50">Post announcement</a>
+            @if(auth()->user()->hasPermission('announcements.send'))<a href="{{ route('admin.announcements.create') }}" class="inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50">Post announcement</a>@endif
+            @if(auth()->user()->hasPermission('courses.create'))
             <a href="{{ route('admin.courses.create') }}" class="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700">New course</a>
+            @endif
         </div>
     </div>
 
@@ -37,7 +39,7 @@
             ['label' => 'Completion rate', 'value' => $stats['completion_rate'] . '%', 'hint' => 'of enrollments'],
             ['label' => 'Avg quiz score', 'value' => $stats['average_score'] . '%', 'hint' => 'graded attempts'],
             ['label' => 'Pass rate', 'value' => $stats['pass_rate'] . '%', 'hint' => 'graded attempts'],
-            ['label' => 'To grade', 'value' => $stats['pending_grading'], 'hint' => 'waiting for review', 'url' => route('admin.grading.index'), 'alert' => $stats['pending_grading'] > 0],
+            ['label' => 'To grade', 'value' => $stats['pending_grading'], 'hint' => 'waiting for review', 'url' => auth()->user()->hasPermission('grading') ? route('admin.grading.index') : null, 'alert' => $stats['pending_grading'] > 0],
         ] as $card)
         @php $tag = isset($card['url']) ? 'a' : 'div'; @endphp
         <{{ $tag }} @isset($card['url']) href="{{ $card['url'] }}" @endisset
@@ -58,7 +60,9 @@
         @if($courses->isEmpty())
             <div class="px-6 py-12 text-center">
                 <p class="text-gray-600">You don't have any courses yet.</p>
+                @if(auth()->user()->hasPermission('courses.create'))
                 <a href="{{ route('admin.courses.create') }}" class="mt-3 inline-block text-sm font-medium text-primary-600 hover:text-primary-700">Create your first course</a>
+                @endif
             </div>
         @else
         <div class="overflow-x-auto">
@@ -98,7 +102,7 @@
                             @if($course->students_count)<span class="text-xs text-gray-400">({{ round($course->completed_count / $course->students_count * 100) }}%)</span>@endif
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm">
-                            <a href="{{ route('admin.reports.course', $course->id) }}" class="font-medium text-primary-600 hover:text-primary-700">Report</a>
+                            @if(auth()->user()->hasPermission('reports.view'))<a href="{{ route('admin.reports.course', $course->id) }}" class="font-medium text-primary-600 hover:text-primary-700">Report</a>@endif
                             <a href="{{ route('admin.courses.students', $course->id) }}" class="ml-3 font-medium text-primary-600 hover:text-primary-700">Students</a>
                         </td>
                     </tr>
@@ -114,7 +118,7 @@
         <section class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
                 <h3 class="text-lg font-semibold text-gray-900">Waiting for grading</h3>
-                <a href="{{ route('admin.grading.index') }}" class="text-sm font-medium text-primary-600 hover:text-primary-700">Open grading</a>
+                @if(auth()->user()->hasPermission('grading'))<a href="{{ route('admin.grading.index') }}" class="text-sm font-medium text-primary-600 hover:text-primary-700">Open grading</a>@endif
             </div>
             <ul class="divide-y divide-gray-100">
                 @forelse($pending_attempts as $item)

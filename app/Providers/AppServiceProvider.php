@@ -23,6 +23,24 @@ class AppServiceProvider extends ServiceProvider
         // System Settings (super admin) override config/*.php values.
         $this->app->make(\App\Services\PlatformSettings::class)->apply();
 
+        // Activity log (Phase 14.1): course and organization settings changes, from wherever they happen.
+        \App\Models\Course::observe(\App\Observers\ActivityObserver::class);
+        \App\Models\Organization::observe(\App\Observers\ActivityObserver::class);
+
+        // Activity log (Phase 14.1): sign-in events that happen outside our controllers.
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Failed::class, function ($event) {
+            $email = (string) ($event->credentials['email'] ?? '');
+            \App\Support\ActivityLog::record('auth.login_failed', $event->user, 'Failed sign-in' . ($email !== '' ? ' as ' . $email : ''),
+                user: $event->user instanceof \App\Models\User ? $event->user : null);
+        });
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Lockout::class, function ($event) {
+            $email = (string) $event->request->input('email');
+            $user = $email !== '' ? \App\Models\User::where('email', $email)->first() : null;
+            \App\Support\ActivityLog::record('auth.lockout', $user, 'Sign-in blocked after too many tries' . ($email !== '' ? ' for ' . $email : ''), user: $user);
+        });
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\PasswordReset::class, fn ($event) =>
+            \App\Support\ActivityLog::record('auth.password_reset', $event->user, 'Reset password by email', user: $event->user));
+
         // Dates in the viewer's timezone and chosen format (see App\Support\Regional).
         \Illuminate\Support\Facades\Blade::directive('date', fn ($e) => "<?php echo e(\\App\\Support\\Regional::date({$e})); ?>");
         \Illuminate\Support\Facades\Blade::directive('datetime', fn ($e) => "<?php echo e(\\App\\Support\\Regional::datetime({$e})); ?>");

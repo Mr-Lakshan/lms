@@ -59,7 +59,7 @@
                         <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Progress</th>
                         <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Activity</th>
                         <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                        @if($canEnroll && $showPaid)
+                        @if($canEditAmount && $showPaid)
                         <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Paid</th>
                         @endif
                         <th class="px-4 py-3"></th>
@@ -105,7 +105,7 @@
                             <span class="px-2.5 py-1 rounded-full text-xs font-semibold {{ $enrollment->status === 'completed' ? 'bg-green-100 text-green-800' : ($enrollment->status === 'dropped' ? 'bg-gray-100 text-gray-600' : 'bg-primary-100 text-primary-800') }}">{{ ucfirst($enrollment->status) }}</span>
                             @endif
                         </td>
-                        @if($canEnroll && $showPaid)
+                        @if($canEditAmount && $showPaid)
                         <td class="px-4 py-3">
                             <form method="POST" action="{{ route('admin.courses.enrollments.update', [$course, $enrollment]) }}" class="flex items-center gap-1" x-data="{ changed: false }">
                                 @csrf
@@ -148,7 +148,9 @@
         <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 space-y-3 self-start">
             <h2 class="text-lg font-semibold text-gray-900">Reach your students</h2>
             <p class="text-sm text-gray-500">Students are enrolled by an administrator or enroll themselves from the catalog.</p>
+            @if(auth()->user()->hasPermission('announcements.send'))
             <a href="{{ route('admin.announcements.create', ['course' => $course->id]) }}" class="block text-center px-4 py-2.5 bg-primary-600 text-white rounded-lg hover:bg-primary-700 font-medium text-sm">Post an announcement</a>
+            @endif
             <a href="{{ route('messages.create', ['course' => $course->id, 'to' => 'all']) }}" class="block text-center px-4 py-2.5 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium text-sm">Message all students</a>
         </div>
         @else
