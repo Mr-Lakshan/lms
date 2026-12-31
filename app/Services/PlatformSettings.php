@@ -60,13 +60,24 @@ class PlatformSettings
 
         // Activity log (Phase 14.1): entries older than this are deleted daily
         'activity_log_days' => null,
+
+        // Privacy & security (Phase 14.1 part 2)
+        'privacy_policy_url' => null,   // platform default; organizations can set their own
+        'force_https' => null,          // 1 = redirect to https, HSTS, secure cookies
+        'backup_enabled' => null,       // nightly backup (default on)
+        'backup_keep' => null,          // how many backups to keep (default 7)
+        'backup_files' => null,         // include uploaded files (default on)
+        'backup_password' => null,      // optional zip password (AES-256)
+
+        // Performance (Phase 14.2): pull-zone CDN in front of /storage and /build (e.g. https://cdn.example.com)
+        'cdn_url' => null,
     ];
 
-    public const ENCRYPTED = ['mail_password', 'ai_api_key'];
+    public const ENCRYPTED = ['mail_password', 'ai_api_key', 'backup_password'];
     public const INTEGERS = [
         'mail_port', 'upload_thumbnail_kb', 'upload_image_kb', 'upload_pdf_kb', 'upload_video_kb',
         'upload_logo_kb', 'upload_avatar_kb', 'upload_import_kb', 'assignment_max_file_kb', 'storage_quota_mb',
-        'ai_monthly_limit', 'activity_log_days',
+        'ai_monthly_limit', 'activity_log_days', 'force_https', 'backup_enabled', 'backup_keep', 'backup_files',
     ];
     public const ARRAYS = ['languages'];
 
@@ -207,6 +218,15 @@ class PlatformSettings
         } catch (\Throwable) {
         }
 
+        // CDN (Phase 14.2): uploaded media (/storage) and CSS/JS (/build) from a pull-zone CDN.
+        $cdn = rtrim((string) ($saved['cdn_url'] ?? ''), '/');
+        config(['filesystems.disks.public.url' => $cdn !== '' ? $cdn . '/storage' : self::$defaults['public_url']]);
+        try {
+            \Illuminate\Support\Facades\Storage::forgetDisk('public');
+            \Illuminate\Support\Facades\URL::useAssetOrigin($cdn !== '' ? $cdn : self::$defaults['asset_url']);
+        } catch (\Throwable) {
+        }
+
         // Livewire's temporary upload must allow the biggest file any form accepts.
         $largest = max(array_map('intval', (array) config('lms.uploads.max_kb')) + [0 => 0]);
         config(['livewire.temporary_file_upload.rules' => ['required', 'file', 'max:' . max($largest, 12288)]]);
@@ -219,6 +239,8 @@ class PlatformSettings
                 'app' => ['name' => config('app.name')],
                 'mail' => ['default' => config('mail.default'), 'from' => config('mail.from'), 'mailers' => ['smtp' => config('mail.mailers.smtp')]],
                 'lms' => config('lms'),
+                'public_url' => config('filesystems.disks.public.url'),
+                'asset_url' => config('app.asset_url'),
             ];
         }
     }

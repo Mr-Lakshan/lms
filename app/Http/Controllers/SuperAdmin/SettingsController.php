@@ -41,6 +41,7 @@ class SettingsController extends Controller
             'timezones' => Regional::timezoneGroups(),
             'hasMailPassword' => ! empty($saved['mail_password']),
             'hasAiKey' => ! empty($saved['ai_api_key']),
+            'performance' => \App\Support\PerformanceStatus::checks(),
             'aiUsage' => app(\App\Ai\AiService::class)->usageThisMonth(),
             'aiOrgsWithOwnKey' => \App\Models\Organization::whereNotNull('ai_settings')->get(['id', 'ai_settings'])
                 ->filter(fn ($o) => ! empty($o->ai_settings['own_key']) && ! empty($o->ai_settings['api_key']))->count(),
@@ -53,8 +54,16 @@ class SettingsController extends Controller
             'general' => $request->validate([
                 'platform_name' => ['nullable', 'string', 'max:100'],
                 'support_email' => ['nullable', 'email', 'max:255'],
-                'activity_log_days' => ['nullable', 'integer', 'min:30', 'max:3650'],
             ]),
+
+            'performance' => $request->validate([
+                'cdn_url' => ['nullable', 'url:https', 'max:255', 'regex:/^https:\/\/[^\/?#]+(\/[^?#]*)?$/'],
+            ], ['cdn_url.url' => 'The CDN address must start with https://.', 'cdn_url.regex' => 'Enter only the CDN address, like https://cdn.example.com.']),
+
+            'security' => $request->validate([
+                'privacy_policy_url' => ['nullable', 'url:https,http', 'max:500'],
+                'activity_log_days' => ['nullable', 'integer', 'min:30', 'max:3650'],
+            ]) + ['force_https' => $request->boolean('force_https') ? 1 : 0],
 
             'email' => $this->emailValues($request, $settings),
 
@@ -76,7 +85,7 @@ class SettingsController extends Controller
         $before = collect(array_keys($values))->mapWithKeys(fn ($k) => [$k => $settings->get($k)])->all();
         $settings->save($values);
 
-        $labels = ['general' => 'General', 'email' => 'Email', 'uploads' => 'Upload limit', 'regional' => 'Date & time', 'language' => 'Language', 'ai' => 'AI'];
+        $labels = ['general' => 'General', 'email' => 'Email', 'uploads' => 'Upload limit', 'regional' => 'Date & time', 'language' => 'Language', 'ai' => 'AI', 'security' => 'Security & privacy', 'performance' => 'Performance'];
         $changed = \App\Support\ActivityLog::changedKeys($before, $values);
         if ($changed || $request->boolean('clear_ai_api_key')) {
             \App\Support\ActivityLog::record('settings.updated', null, "Changed system settings ({$labels[$section]}): " . implode(', ', $changed ?: ['ai_api_key']), ['section' => $section, 'changed' => $changed]);
@@ -107,6 +116,16 @@ class SettingsController extends Controller
 
         return redirect()->to(route('superadmin.settings.index') . '#email')
             ->with('success', 'Test email sent to ' . $request->input('test_email') . '.');
+    }
+
+    /** System Settings → Performance → "Clear cache". */
+    public function clearCache()
+    {
+        \Illuminate\Support\Facades\Cache::flush();
+        \Illuminate\Support\Facades\Artisan::call('view:clear');
+        \App\Support\ActivityLog::record('settings.updated', null, 'Cleared the application cache');
+
+        return redirect()->to(route('superadmin.settings.index') . '#performance')->with('success', 'Cache cleared. Pages may be a little slower until it fills again.');
     }
 
     /** Check the saved platform AI key with one tiny request. */

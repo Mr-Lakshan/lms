@@ -188,7 +188,7 @@
                                 <!-- Question Image -->
                                 @if($question->image)
                                     <div class="mb-3">
-                                        <img src="{{ Storage::url($question->image) }}" alt="Question image" class="max-w-xs h-32 object-cover rounded-lg border border-gray-200">
+                                        <img loading="lazy" decoding="async" src="{{ Storage::url($question->image) }}" alt="Question image" class="max-w-xs h-32 object-cover rounded-lg border border-gray-200">
                                     </div>
                                 @endif
 
@@ -632,7 +632,7 @@
                                 
                                 @if($existingQuestionImage && !$questionImage)
                                     <div class="mb-3 relative inline-block">
-                                        <img src="{{ Storage::url($existingQuestionImage) }}" class="max-w-xs h-32 object-cover rounded-lg border-2 border-gray-200">
+                                        <img loading="lazy" decoding="async" src="{{ Storage::url($existingQuestionImage) }}" class="max-w-xs h-32 object-cover rounded-lg border-2 border-gray-200">
                                         <button 
                                             type="button"
                                             wire:click="removeExistingQuestionImage"
@@ -647,7 +647,7 @@
 
                                 @if($questionImage)
                                     <div class="mb-3 relative inline-block">
-                                        <img src="{{ $questionImage->temporaryUrl() }}" class="max-w-xs h-32 object-cover rounded-lg border-2 border-primary-600">
+                                        <img loading="lazy" decoding="async" src="{{ $questionImage->temporaryUrl() }}" class="max-w-xs h-32 object-cover rounded-lg border-2 border-primary-600">
                                         <button 
                                             type="button"
                                             wire:click="removeQuestionImage"

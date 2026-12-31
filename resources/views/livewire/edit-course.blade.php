@@ -172,7 +172,7 @@
                 <!-- Existing Thumbnail -->
                 @if ($existingThumbnail && !$thumbnail)
                     <div class="relative inline-block">
-                        <img 
+                        <img loading="lazy" decoding="async" 
                             src="{{ Storage::url($existingThumbnail) }}" 
                             alt="Current thumbnail"
                             class="w-full max-w-md h-48 object-cover rounded-lg border-2 border-gray-200"
@@ -193,7 +193,7 @@
                 <!-- New Thumbnail Preview -->
                 @if ($thumbnail)
                     <div class="relative inline-block">
-                        <img 
+                        <img loading="lazy" decoding="async" 
                             src="{{ $thumbnail->temporaryUrl() }}" 
                             alt="New thumbnail preview"
                             class="w-full max-w-md h-48 object-cover rounded-lg border-2 border-primary-500"

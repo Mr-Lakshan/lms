@@ -44,4 +44,9 @@
             </x-primary-button>
         </div>
     </form>
+
+    @php $loginPolicy = \App\Http\Controllers\Security\PrivacyController::policyUrl(); @endphp
+    @if($loginPolicy)
+        <p class="mt-6 text-center text-xs text-gray-500"><a href="{{ $loginPolicy }}" target="_blank" rel="noopener" class="hover:underline">{{ __('Privacy policy') }}</a></p>
+    @endif
 </x-guest-layout>

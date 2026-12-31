@@ -49,6 +49,13 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        // Phase 15: turned-off accounts and inactive organizations can't sign in.
+        if ($problem = \App\Support\AccountStatus::problem(Auth::user())) {
+            Auth::guard('web')->logout();
+
+            throw ValidationException::withMessages(['email' => $problem]);
+        }
+
         // On an organization's own domain, only its members (and the platform super admin) can sign in.
         if (app()->bound('domain.organization')) {
             $user = Auth::user();

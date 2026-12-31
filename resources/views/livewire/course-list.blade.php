@@ -86,7 +86,7 @@
             <div class="relative overflow-hidden">
                 @if($course->thumbnail)
                 {{-- asset('storage/' . $album->cover_image) --}}
-                <img src="{{ Storage::url($course->thumbnail) }}" alt="{{ $course->title }}"
+                <img loading="lazy" decoding="async" src="{{ Storage::url($course->thumbnail) }}" alt="{{ $course->title }}"
                     class="w-full h-48 object-cover group-hover:scale-105 transition duration-300">
                 @else
                 <div

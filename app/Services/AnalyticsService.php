@@ -179,9 +179,12 @@ class AnalyticsService
 
     /* ==================== BASE QUERIES ==================== */
 
+    private ?Collection $courseIdsMemo = null;
+
     protected function courseIds(): Collection
     {
-        return Course::withTrashed()->where('organization_id', $this->org->id)->pluck('id');
+        // Asked for by most charts; one query per page is enough.
+        return $this->courseIdsMemo ??= Course::withTrashed()->where('organization_id', $this->org->id)->pluck('id');
     }
 
     protected function enrollments()

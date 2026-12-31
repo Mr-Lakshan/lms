@@ -23,6 +23,12 @@ class AppServiceProvider extends ServiceProvider
         // System Settings (super admin) override config/*.php values.
         $this->app->make(\App\Services\PlatformSettings::class)->apply();
 
+        // Phase 14.2: keep cached dashboard / analytics numbers in step with the data.
+        foreach ([\App\Models\User::class, \App\Models\Course::class, \App\Models\Enrollment::class, \App\Models\QuizAttempt::class,
+            \App\Models\AssignmentSubmission::class, \App\Models\Certificate::class, \App\Models\Payment::class, \App\Models\Subscription::class] as $model) {
+            $model::observe(\App\Observers\OrgCacheObserver::class);
+        }
+
         // Activity log (Phase 14.1): course and organization settings changes, from wherever they happen.
         \App\Models\Course::observe(\App\Observers\ActivityObserver::class);
         \App\Models\Organization::observe(\App\Observers\ActivityObserver::class);

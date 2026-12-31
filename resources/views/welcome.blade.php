@@ -134,7 +134,7 @@
                 <!-- Right Image/Illustration -->
                 <div class="relative">
                     <div class="relative z-10 rounded-2xl overflow-hidden shadow-2xl">
-                        <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1471&q=80"
+                        <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1471&q=80"
                             alt="Students Learning" class="w-full h-auto">
                         <div class="absolute inset-0 bg-gradient-to-tr from-primary-600/20 to-transparent"></div>
                     </div>
@@ -360,7 +360,7 @@
 
                 <!-- Right Image -->
                 <div class="relative">
-                    <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80"
+                    <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1551434678-e076c223a692?ixlib=rb-4.0.3&auto=format&fit=crop&w=1470&q=80"
                         alt="Team collaboration" class="rounded-2xl shadow-2xl">
                     <div class="absolute inset-0 bg-gradient-to-tr from-primary-600/10 to-transparent rounded-2xl">
                     </div>
@@ -677,6 +677,7 @@
 
     <!-- Alpine.js for interactivity -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    @include('partials.cookie-notice')
 </body>
 
 </html>

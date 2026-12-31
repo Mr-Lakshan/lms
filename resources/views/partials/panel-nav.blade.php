@@ -13,7 +13,7 @@
     </a>
     @endforeach
 @else
-    <div class="{{ ($wide ?? false) ? 'xl:hidden' : 'lg:hidden' }} border-t border-gray-100 overflow-x-auto">
+    <div data-mobile-nav class="{{ ($wide ?? false) ? 'xl:hidden' : 'lg:hidden' }} border-t border-gray-100 overflow-x-auto">
         <div class="flex px-4 gap-5 text-sm font-medium whitespace-nowrap">
             @foreach($links as $link)
             <a href="{{ route($link['route']) }}"

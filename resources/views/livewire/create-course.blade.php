@@ -203,7 +203,7 @@
                 @if ($thumbnail)
                     <!-- Preview -->
                     <div class="relative inline-block">
-                        <img 
+                        <img loading="lazy" decoding="async" 
                             src="{{ $thumbnail->temporaryUrl() }}" 
                             alt="Thumbnail preview"
                             class="w-full max-w-md h-48 object-cover rounded-lg border-2 border-gray-200"

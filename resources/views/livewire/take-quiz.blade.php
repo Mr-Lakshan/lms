@@ -120,7 +120,7 @@
                 <p class="text-lg font-medium text-gray-900 whitespace-pre-line">{{ $question->question_text }}</p>
 
                 @if($question->image_url)
-                    <img src="{{ $question->image_url }}" alt="Question image" class="mt-4 max-h-72 rounded-lg border border-gray-200">
+                    <img loading="lazy" decoding="async" src="{{ $question->image_url }}" alt="Question image" class="mt-4 max-h-72 rounded-lg border border-gray-200">
                 @endif
 
                 <div class="mt-6 space-y-3">

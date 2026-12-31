@@ -519,7 +519,7 @@
 
                             @if($embedUrl)
                             <div class="relative rounded-lg overflow-hidden" style="padding-bottom: 56.25%;">
-                                <iframe src="{{ $embedUrl }}" class="absolute inset-0 w-full h-full" frameborder="0"
+                                <iframe loading="lazy" src="{{ $embedUrl }}" class="absolute inset-0 w-full h-full" frameborder="0"
                                     allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
                             </div>
                             @else
@@ -652,7 +652,7 @@
                             <div class="grid grid-cols-3 gap-3 mb-3">
                                 @foreach($existingImages as $index => $image)
                                 <div class="relative">
-                                    <img src="{{ Storage::url($image) }}"
+                                    <img loading="lazy" decoding="async" src="{{ Storage::url($image) }}"
                                         class="w-full h-24 object-cover rounded-lg border-2 border-gray-200">
                                     <button type="button" wire:click="removeExistingImage({{ $index }})"
                                         class="absolute -top-2 -right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600">
@@ -671,7 +671,7 @@
                             <div class="grid grid-cols-3 gap-3 mb-3">
                                 @foreach($lessonImages as $index => $image)
                                 <div class="relative">
-                                    <img src="{{ $image->temporaryUrl() }}"
+                                    <img loading="lazy" decoding="async" src="{{ $image->temporaryUrl() }}"
                                         class="w-full h-24 object-cover rounded-lg border-2 border-primary-500">
                                     <div
                                         class="absolute top-1 left-1 px-2 py-0.5 bg-primary-600 text-white text-xs rounded">

@@ -440,4 +440,10 @@ class Lesson extends Model
     {
         return $this->quiz()->exists();
     }
+
+    /** Phase 15: editor HTML with anything that can run code removed (see App\Support\SafeHtml). */
+    public function getSafeContentAttribute(): string
+    {
+        return \App\Support\SafeHtml::clean($this->content);
+    }
 }

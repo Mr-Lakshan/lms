@@ -12,7 +12,7 @@
     $save = 'px-5 py-2 bg-primary-600 text-white rounded-md text-sm font-medium hover:bg-primary-700';
     $val = fn ($key) => old($key, $saved[$key] ?? '');
     $mb = fn ($kb) => $kb ? rtrim(rtrim(number_format($kb / 1024, 1, '.', ''), '0'), '.') : '';
-    $sections = ['general' => 'General', 'email' => 'Email (SMTP)', 'uploads' => 'File upload limits', 'regional' => 'Date & time', 'language' => 'Language', 'ai' => 'AI'];
+    $sections = ['general' => 'General', 'email' => 'Email (SMTP)', 'uploads' => 'File upload limits', 'regional' => 'Date & time', 'language' => 'Language', 'ai' => 'AI', 'security' => 'Security & privacy', 'performance' => 'Performance'];
 @endphp
 <div class="max-w-6xl mx-auto">
     <div class="mb-6">
@@ -48,12 +48,6 @@
                             <label for="support_email" class="{{ $label }}">Support email</label>
                             <input id="support_email" name="support_email" type="email" value="{{ $val('support_email') }}" placeholder="support@example.com" class="{{ $input }}">
                             <p class="{{ $help }}">Shown on the login page and at the bottom of notification emails. Empty = not shown.</p>
-                        </div>
-                        <div>
-                            <label for="activity_log_days" class="{{ $label }}">Keep activity log for (days)</label>
-                            <input id="activity_log_days" name="activity_log_days" type="number" min="30" max="3650" value="{{ $val('activity_log_days') }}" placeholder="365" class="{{ $input }}">
-                            <p class="{{ $help }}">Older sign-in and change records are deleted every night. 30 to 3650 days; empty = 365.</p>
-                            @error('activity_log_days')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
                         </div>
                     </div>
                     <div class="flex justify-end"><button type="submit" class="{{ $save }}">Save general settings</button></div>
@@ -235,6 +229,79 @@
                     </div>
                     <p class="text-xs text-gray-500">The included Hindi file translates the menus and notification bell. Page content stays in English until more text is translated in <code>lang/hi.json</code>.</p>
                     <div class="flex justify-end"><button type="submit" class="{{ $save }}">Save language settings</button></div>
+                </form>
+            </section>
+
+            {{-- Security & privacy (Phase 14.1) --}}
+            <section id="security" class="{{ $card }}">
+                <form method="POST" action="{{ route('superadmin.settings.update', 'security') }}" class="p-6 space-y-5">
+                    @csrf @method('PUT')
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900">Security & privacy</h3>
+                        <p class="text-sm text-gray-500">Secure connections, the privacy policy and how long sign-in records are kept. Backups have their own page (top menu → Backups).</p>
+                    </div>
+                    <label class="flex items-start gap-3">
+                        <input type="checkbox" name="force_https" value="1" class="mt-0.5 rounded border-gray-300 text-primary-600 focus:ring-primary-500" @checked((int) ($saved['force_https'] ?? 0))>
+                        <span>
+                            <span class="block text-sm font-medium text-gray-900">Always use HTTPS</span>
+                            <span class="block text-xs text-gray-500">Sends visitors from http:// to https://, tells browsers to only use https (HSTS) and sends sign-in cookies only over https. Turn on only when https works for your domain(s), including custom domains. Not applied when APP_ENV=local.</span>
+                        </span>
+                    </label>
+                    <div class="grid sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="privacy_policy_url" class="{{ $label }}">Privacy policy link</label>
+                            <input id="privacy_policy_url" name="privacy_policy_url" type="url" maxlength="500" value="{{ $val('privacy_policy_url') }}" placeholder="https://example.com/privacy" class="{{ $input }}">
+                            <p class="{{ $help }}">Shown in the cookie notice, on the sign-in page and in privacy settings, unless an organization has its own.</p>
+                            @error('privacy_policy_url')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                        </div>
+                        <div>
+                            <label for="activity_log_days" class="{{ $label }}">Keep activity log for (days)</label>
+                            <input id="activity_log_days" name="activity_log_days" type="number" min="30" max="3650" value="{{ $val('activity_log_days') }}" placeholder="365" class="{{ $input }}">
+                            <p class="{{ $help }}">Older sign-in and change records are deleted every night. 30 to 3650 days; empty = 365.</p>
+                            @error('activity_log_days')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                        </div>
+                    </div>
+                    <div class="flex justify-end"><button type="submit" class="{{ $save }}">Save security settings</button></div>
+                </form>
+            </section>
+
+            {{-- Performance (Phase 14.2) --}}
+            <section id="performance" class="{{ $card }}">
+                <div class="p-6 space-y-5">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900">Performance</h3>
+                        <p class="text-sm text-gray-500">How this server is set up for speed, and a CDN for media files. Dashboard and analytics numbers are cached automatically and refresh as soon as the data changes.</p>
+                    </div>
+                    <div class="overflow-x-auto rounded-lg border border-gray-200">
+                        <table class="min-w-full text-sm">
+                            <tbody class="divide-y divide-gray-100">
+                                @foreach($performance as $row)
+                                <tr>
+                                    <td class="px-4 py-2.5 font-medium text-gray-700 whitespace-nowrap">{{ $row['label'] }}</td>
+                                    <td class="px-4 py-2.5">
+                                        <span class="inline-flex items-center gap-1.5 {{ $row['ok'] === true ? 'text-green-700' : ($row['ok'] === false ? 'text-amber-700' : 'text-gray-700') }}">
+                                            @if($row['ok'] === true)✓@elseif($row['ok'] === false)!@endif {{ $row['value'] }}
+                                        </span>
+                                        @if($row['tip'])<span class="block text-xs text-gray-500">{{ $row['tip'] }}</span>@endif
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <form method="POST" action="{{ route('superadmin.settings.update', 'performance') }}" class="px-6 pb-6 space-y-3">
+                    @csrf @method('PUT')
+                    <label for="cdn_url" class="{{ $label }}">CDN address <span class="font-normal text-gray-400">(optional)</span></label>
+                    <input id="cdn_url" name="cdn_url" type="url" maxlength="255" value="{{ $val('cdn_url') }}" placeholder="https://cdn.example.com" class="{{ $input }}">
+                    <p class="{{ $help }}">Serve uploaded media (course images, videos, documents) and CSS/JS through a "pull" CDN such as Cloudflare, BunnyCDN or Amazon CloudFront. Create a pull zone with this site ({{ config('app.url') }}) as the origin, then enter its address here. Private files (assignment uploads, invoices) are never sent through the CDN. Empty = off.</p>
+                    @error('cdn_url')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                    <div class="flex justify-end"><button type="submit" class="{{ $save }}">Save performance settings</button></div>
+                </form>
+                <form method="POST" action="{{ route('superadmin.settings.clear-cache') }}" class="px-6 pb-6 pt-4 border-t border-gray-100 flex items-center justify-between gap-3">
+                    @csrf
+                    <p class="text-sm text-gray-600">Something looks out of date after an update? Clear the application cache.</p>
+                    <button type="submit" class="px-5 py-2 border border-gray-300 bg-white text-gray-700 rounded-md text-sm font-medium hover:bg-gray-50">Clear cache</button>
                 </form>
             </section>
 

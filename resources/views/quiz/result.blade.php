@@ -169,7 +169,7 @@
                             @endif
                         </div>
                         @if($q->image_url)
-                            <img src="{{ $q->image_url }}" alt="" class="mt-3 max-h-56 rounded-lg border border-gray-200">
+                            <img loading="lazy" decoding="async" src="{{ $q->image_url }}" alt="" class="mt-3 max-h-56 rounded-lg border border-gray-200">
                         @endif
                         <dl class="mt-4 space-y-2 text-sm">
                             <div class="flex flex-col sm:flex-row gap-1 sm:gap-2">

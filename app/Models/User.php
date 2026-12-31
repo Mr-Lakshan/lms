@@ -37,6 +37,7 @@ class User extends Authenticatable
             'notification_preferences' => 'array',
             'points' => 'integer',
             'last_active_on' => 'date',
+            'phone' => 'encrypted',   // Phase 14.1: personal data encrypted at rest
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',

@@ -22,15 +22,20 @@ class DashboardController extends Controller
         $attempts = QuizAttempt::forOrganization($orgId)->submitted();
         $graded = QuizAttempt::forOrganization($orgId)->where('status', 'graded');
 
+        // Phase 14.2: cached per organization; refreshed automatically when the data changes.
+        $stats = \App\Support\OrgCache::remember($orgId, 'dashboard.stats', function () use ($users, $courses, $attempts, $graded, $orgId) {
         $gradedCount = (clone $graded)->count();
+        // Users by role and status in one query.
+        $people = (clone $users)->toBase()->selectRaw('role, is_active, COUNT(*) as n')->groupBy('role', 'is_active')->get();
+        $count = fn (callable $filter) => (int) $people->filter($filter)->sum('n');
 
-        $stats = [
-            'total_users' => (clone $users)->count(),
-            'total_admins' => (clone $users)->where('role', 'org_admin')->count(),
-            'total_teachers' => (clone $users)->where('role', 'teacher')->count(),
-            'total_students' => (clone $users)->where('role', 'student')->count(),
-            'active_users' => (clone $users)->where('is_active', true)->count(),
-            'inactive_users' => (clone $users)->where('is_active', false)->count(),
+        return [
+            'total_users' => $count(fn () => true),
+            'total_admins' => $count(fn ($r) => $r->role === 'org_admin'),
+            'total_teachers' => $count(fn ($r) => $r->role === 'teacher'),
+            'total_students' => $count(fn ($r) => $r->role === 'student'),
+            'active_users' => $count(fn ($r) => (bool) $r->is_active),
+            'inactive_users' => $count(fn ($r) => ! $r->is_active),
 
             'total_courses' => (clone $courses)->count(),
             'published_courses' => (clone $courses)->where('status', 'published')->count(),
@@ -45,6 +50,7 @@ class DashboardController extends Controller
             'pass_rate' => $gradedCount ? round((clone $graded)->where('passed', true)->count() / $gradedCount * 100, 1) : 0,
             'pending_grading' => QuizAttempt::forOrganization($orgId)->pendingReview()->count(),
         ];
+        });
 
         $recent_users = $organization->users()->latest()->take(5)->get();
 
@@ -62,7 +68,7 @@ class DashboardController extends Controller
             ->get();
 
         // Student performance: best average quiz score among students with graded attempts.
-        $top_students = User::query()
+        $top_students = \App\Support\OrgCache::remember($orgId, 'dashboard.top_students', fn () => User::query()
             ->where('users.organization_id', $orgId)
             ->where('users.role', 'student')
             ->join('quiz_attempts', 'quiz_attempts.user_id', '=', 'users.id')
@@ -78,7 +84,7 @@ class DashboardController extends Controller
             )
             ->orderByDesc('avg_score')
             ->take(5)
-            ->get();
+            ->get());
 
         $pending_attempts = QuizAttempt::forOrganization($orgId)
             ->pendingReview()

@@ -110,6 +110,7 @@
     {{-- Alpine comes from resources/js/app.js (or from Livewire on Livewire pages). Loading it again from a CDN breaks wire:model. --}}
     <style>[x-cloak]{display:none !important;}</style>
     @stack('scripts')
+    @include('partials.cookie-notice')
 </body>
 
 </html>

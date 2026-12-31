@@ -93,7 +93,7 @@
                         <td class="px-4 py-3">
                             <div class="flex items-center gap-3 min-w-0">
                                 @if($file->isImage())
-                                    <img src="{{ $file->url }}" alt="" class="h-10 w-10 rounded object-cover flex-shrink-0 border border-gray-200">
+                                    <img loading="lazy" decoding="async" src="{{ $file->url }}" alt="" class="h-10 w-10 rounded object-cover flex-shrink-0 border border-gray-200">
                                 @else
                                     <div class="h-10 w-10 rounded bg-gray-100 flex items-center justify-center text-xs font-semibold text-gray-500 flex-shrink-0">
                                         {{ strtoupper(pathinfo($file->path, PATHINFO_EXTENSION)) }}

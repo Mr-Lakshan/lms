@@ -1,0 +1,633 @@
+📋 LMS System - Complete Task List
+✅ Phase 1: Foundation & Authentication (COMPLETED)
+
+ [x] Fresh Laravel project setup
+ [x] Database configuration
+ [x] Laravel Breeze authentication
+ [x] Organizations table migration
+ [x] Users table modification (organization_id, role)
+ [x] Organization Model
+ [x] User Model with relationships
+ [x] Role-based middleware
+ [x] Database seeder (test data)
+ [x] Routes structure
+
+
+✅ Phase 2: Super Admin Module (COMPLETED)
+
+ [x] Super Admin Dashboard
+
+ [x] Statistics cards
+ [x] Recent organizations table
+ [x] User role counts
+
+
+ [x] Organizations CRUD
+
+ [x] List all organizations
+ [x] Create organization
+ [x] Edit organization
+ [x] View organization details
+ [x] Delete organization
+ [x] Auto-generate license key
+ [x] Auto-generate slug
+
+
+ [x] Super Admin layout
+
+
+✅ Phase 3: Organization Admin Module (COMPLETED)
+
+ [x] Org Admin Dashboard
+
+ [x] Organization overview stats
+ [x] Recent courses
+ [x] Recent enrollments
+ [x] Student performance overview
+
+
+ [x] User Management (within organization)
+
+ [x] List all users (teachers, students)
+ [x] Add teacher
+ [x] Add student
+ [x] Edit user
+ [x] Delete user
+ [x] Bulk user import (CSV)
+ [x] User status toggle
+
+
+ [x] Organization Settings
+
+ [x] Update organization profile
+ [x] Upload logo
+ [x] Branding settings (colors, name)
+ [x] Email settings
+
+
+ [x] Org Admin layout
+
+
+✅ Phase 4: Course Management (COMPLETED)
+4.1 Course CRUD
+
+ [x] Course Model & Migration
+ [x] List all courses
+ [x] Create course
+
+ [x] Basic info (title, description, thumbnail)
+ [x] Course settings (level, duration, max students)
+ [x] Assign teacher
+
+
+ [x] Edit course
+ [x] Delete course
+ [x] Course status (draft/published/archived)
+ [x] Course duplication
+
+4.2 Course Content Builder
+
+ [x] Chapter Model & Migration
+ [x] Add/Edit/Delete chapters
+ [x] Drag & drop chapter ordering
+ [x] Lesson Model & Migration
+ [x] Add/Edit/Delete lessons
+ [x] Lesson types:
+
+ [x] Text content (WYSIWYG editor)
+ [x] Video upload/embed
+ [x] PDF upload
+ [x] External links
+
+
+ [x] Drag & drop lesson ordering
+ [x] Lesson preview
+ [x] Mark lesson as free preview
+
+4.3 Media Management
+
+ [x] File upload system
+ [~] Video upload & processing — stored & tracked; transcoding needs ffmpeg (not included)
+ [x] Image upload & optimization
+ [x] PDF upload
+ [x] File size validation
+ [x] Storage management
+ [x] CDN integration (optional) — via MEDIA_CDN_URL
+
+
+✅ Phase 5: Quiz & Assessment System (COMPLETED)
+5.1 Quiz Management
+
+ [x] Quiz Model & Migration
+ [x] Question Model & Migration
+ [x] Create quiz
+ [x] Quiz settings:
+
+ [x] Passing marks
+ [x] Time limit
+ [x] Max attempts
+ [x] Show correct answers
+ [x] Randomize questions
+
+
+ [x] Attach quiz to course/lesson
+
+5.2 Question Bank
+
+ [x] Question types:
+
+ [x] Multiple Choice (MCQ)
+ [x] True/False
+ [x] Short Answer
+ [x] Essay/Long Answer
+
+
+ [x] Add/Edit/Delete questions
+ [x] Question categories
+ [x] Question difficulty level
+ [x] Import questions (CSV/Excel)
+ [x] Question pool/random selection
+
+5.3 Quiz Taking & Grading
+
+ [x] Student quiz interface
+ [x] Timer functionality
+ [x] Auto-save answers
+ [x] Submit quiz
+ [x] Auto-grading (MCQ, True/False)
+ [x] Manual grading (Essay)
+ [x] Show results
+ [x] Attempt history
+
+
+✅ Phase 6: Teacher Module (COMPLETED)
+
+ [x] Teacher Dashboard
+
+ [x] My courses  (students, average progress, completion per course)
+ [x] Recent enrollments
+ [x] Pending grading
+ [x] Student performance stats  (avg score, pass rate, top performers, students needing a nudge)
+
+
+ [x] Course Management (teacher view)
+
+ [x] Create/Edit assigned courses  (teachers only see and edit courses they teach)
+ [x] Manage course content  (chapters, lessons, quizzes on own courses)
+ [x] View enrolled students  (read-only; enrolling stays with the admin)
+
+
+ [x] Student Progress Tracking
+
+ [x] View individual student progress  (per-lesson status, time spent, quiz attempts)
+ [x] Course completion rates
+ [x] Quiz results  (per-quiz attempts, average, pass rate, pending)
+
+
+ [x] Grading Interface
+
+ [x] Grade assignments  (done in Phase 9)
+ [x] Grade essay questions
+ [x] Add feedback/comments
+
+
+ [x] Communication
+
+ [x] Announcements  (per course, pinned, optional email to students; admins can post to the whole organization)
+ [x] Message students  (private conversations, message a whole course, unread badges)
+
+
+ [x] Teacher layout  (shared navigation, mobile menu)
+
+
+✅ Phase 7: Student Module (COMPLETED)
+7.1 Student Dashboard
+
+ [x] Enrolled courses
+ [x] Course progress overview
+ [x] Upcoming quizzes/deadlines
+ [x] Recent activity
+ [x] Certificates earned
+
+7.2 Course Learning
+
+ [x] Course catalog/browse
+ [x] Enroll in course
+ [x] Course detail page
+ [x] Lesson player
+
+ [x] Video player
+ [x] PDF viewer
+ [x] Text content display
+ [x] Navigation (previous/next)
+
+
+ [x] Mark lesson as complete
+ [x] Course progress tracking
+ [x] Resume where left off
+
+7.3 Quiz Taking
+
+ [x] Take quiz  (done in Phase 3–5 update)
+ [x] View quiz results  (done in Phase 3–5 update)
+ [x] Review answers  (done in Phase 3–5 update)
+ [x] Retake quiz (if allowed)  (done in Phase 3–5 update)
+ [x] Quiz history  (done in Phase 3–5 update)
+
+7.4 Student Profile
+
+ [x] View/Edit profile
+ [x] Change password
+ [x] Avatar upload
+ [x] Learning statistics
+ [x] Certificates list
+
+7.5 Certificate System
+
+ [x] Certificate Model & Migration
+ [x] Certificate template design
+ [x] Auto-generate certificate on course completion
+ [x] Certificate verification (unique code)
+ [x] Download certificate (PDF)
+ [x] Share certificate
+
+
+✅ Phase 8: Enrollment & Progress System (COMPLETED)
+
+ [x] Enrollment Model & Migration  (done in Phase 3–5 update)
+ [x] Course enrollment process
+ [x] Progress tracking
+
+ [x] Lesson completion
+ [x] Quiz attempts  (done in Phase 3–5 update)
+ [x] Overall course progress
+
+
+ [x] Progress percentage calculation
+ [x] Course completion logic
+ [x] Unenroll functionality  (done in Phase 3–5 update)
+
+
+✅ Phase 9: Assignment System (COMPLETED)
+
+ [x] Assignment Model & Migration  (assignments + assignment_submissions)
+ [x] Create assignment  (lesson type "Assignment" in the course builder, with its own settings page)
+ [x] Assignment settings:
+
+ [x] Due date  (optional; "accept late work until" date)
+ [x] Max marks  (and optional pass mark)
+ [x] File upload allowed  (file types, max size per file, up to 5 files)
+ [x] Submission type  (file / written answer / written answer and/or file / link)
+ [x] Resource file for students  (brief, template or data file)
+
+
+ [x] Student submission  (resubmit until graded if allowed; Assignments page; deadlines on dashboard)
+ [x] Teacher grading  (marks, "save & grade next", return for changes, regrade)
+ [x] Assignment feedback
+ [x] Late submission handling  (late flag, optional cut-off, % penalty with per-student waiver)
+ [x] Progress  (lesson completes when graded as passed; counts towards course completion and certificate)
+
+
+✅ Phase 10: Analytics & Reports (COMPLETED)
+10.1 Admin Analytics  ✅ (Admin → Analytics)
+
+ [x] Organization dashboard  (KPIs vs previous period, enrollment & completion trend, top courses, all-time totals)
+ [x] User statistics  (users by role, new users, active learners, quiet / never-enrolled students, most engaged)
+ [x] Course statistics  (per course: enrollments, completion, progress, quiz & assignment averages, drop-outs, revenue; sortable)
+ [x] Enrollment trends  (new vs completed, self-enrolled vs added by staff, time to complete, by course, status mix)
+ [x] Revenue reports (if paid)  (by period and by course; amount recorded per enrollment, editable for discounts)
+ [x] Date ranges (7 / 30 / 90 days, 12 months, this year, custom) and CSV export per section
+
+10.2 Teacher Analytics  ✅ (menu: Reports — teachers see their own courses, admins see all)
+
+ [x] Course performance  (KPIs, enrollment & activity charts, lesson-by-lesson funnel with biggest drop-off, quiz and assignment results)
+ [x] Student progress reports  (every student: progress, lessons, time, quizzes, assignments, last active; filters, search, sort, CSV)
+ [x] Quiz analytics  (per quiz: students, attempts, average, range, pass rate; hardest questions)
+ [x] Pass/fail rates  (per quiz and per student: passed / not yet passed)
+
+10.3 Student Reports  ✅ (student menu: My Progress; staff: Reports → student / Users → Learning report)
+
+ [x] Progress report  (every course: progress, lessons, time, quiz average, last active, certificate)
+ [x] Quiz performance  (per quiz: attempts, best and latest score, pass mark, passed / not yet; score trend chart)
+ [x] Time spent on courses  (total, per course chart, lessons completed per week)
+ [x] Certificates earned  (list with view / download)
+ [x] Teachers see the same report for their students (own courses only); admins see all courses
+
+10.4 Export Features  ✅ (Export menu on every report)
+
+ [x] Export to PDF  (analytics tabs, course report, student progress, student learning report)
+ [x] Export to Excel  (real .xlsx: summary sheet + one sheet per table, numbers as numbers, frozen headers, filters)
+ [x] Print reports  (print layout without menus, buttons and filters)
+ [x] CSV kept for analytics and course reports
+
+
+✅ Phase 11: Communication System (COMPLETED)
+
+ [x] Announcements  (menu: Announcements; dashboards show the latest for every role)
+
+ [x] Create announcement  (create / edit, pin, optional end date, optional email)
+ [x] Target audience (all/course/role)  (everyone, all students, all teachers, staff, one course; teachers: own courses)
+ [x] Announcement history  (active / ended / all, filters, "seen by X of Y", who has and hasn't read it, end now / show again)
+
+
+ [x] Notifications  (bell icon in the top bar for every role; page: Notifications; settings: Notification settings)
+
+ [x] Email notifications  (sent with the organization's own email settings; per-type on/off)
+ [x] In-app notifications  (bell with unread count, last 8 in a dropdown, full list with unread filter, mark all read, clear read)
+ [x] Notification preferences  (in-app and email switch per type, only the types that apply to the user's role)
+     Sent for: new private messages, announcements, added to a course, assignment due within 24 h (reminder),
+     assignment graded / returned, quiz graded, certificate earned, work handed in (staff), quiz to grade (staff),
+     new discussion topic (staff), discussion replies (everyone)
+     Assignment reminders: `php artisan lms:assignment-reminders`, scheduled hourly (needs the Laravel scheduler cron)
+
+
+ [x] Discussion Forum  (menu: Discussions for students and teachers; "Course discussion" on the course page and in the lesson player;
+     "Discussion" button on the admin course page)
+
+ [x] Course-specific forums  (one per course; enrolled students and course staff only; teachers can turn it off per course)
+ [x] Create topics  (title + message; plain text with line breaks and clickable links; search; filters: all / unanswered / answered / mine)
+ [x] Reply to topics  (edit / delete own posts, the question's author or a teacher marks the answer, reply notifications, posting limits)
+ [x] Moderation  (teachers and admins: pin, lock, hide / show topics and replies, delete anything; hidden posts stay visible to staff)
+
+
+
+
+✅ Phase 12: Settings & Configuration (COMPLETED)
+
+12.1 System Settings  (super admin → System Settings; platform-wide defaults, empty field = value from .env)
+
+ [x] General settings  (platform name in titles / login / email sender, support email on login page and in emails)
+ [x] Email configuration (SMTP)  (platform default server, password stored encrypted, send test email;
+     organizations with their own SMTP keep using theirs)
+ [x] File upload limits  (videos, PDFs, images, thumbnails, assignment files, logos, profile photos, imports,
+     storage per organization; shows the server's PHP limits and warns when a limit is above them)
+ [x] Date/time format  (default timezone, date format, 12/24-hour time; every date on every page follows it)
+ [x] Language settings  (default language + which languages can be chosen; Hindi included for menus,
+     bell and login page; more text / languages via lang/<code>.json)
+
+12.2 Organization Settings  (admin → Settings)
+
+ [x] Organization profile
+ [x] Logo upload
+ [x] Branding (colors, fonts)  (two colours + 10 fonts; applied to all pages, login page and certificates)
+ [x] Custom domain (optional)  (e.g. learn.school.com: login page with the organization's logo, colours and font,
+     only its members can sign in there, "Working" status after the first visit)
+ [x] Language & region  (organization timezone, date format, time format and language; empty = platform default)
+
+12.3 User Preferences
+
+ [x] Notification preferences  (done in Phase 11)
+ [x] Email preferences  (done in Phase 11: email on/off per notification type)
+ [x] Language preference  (profile page; empty = organization default)
+ [x] Timezone  (profile page; dates and times shown in the user's own timezone, date inputs read in it too)
+
+
+
+
+✅ Phase 13: Advanced Features (gamification, live classes, payments and AI done; mobile app skipped for now)
+13.1 Gamification  (students: dashboard card, profile menu → Achievements / Rewards; admins: Settings → Gamification tabs)
+
+ [x] Points system  (lesson 10, quiz passed 20, perfect quiz +10, assignment on time 15, course 100, discussion post 2
+     (max 10 a day), reply marked as answer 15; each thing counts once; values editable per organization;
+     staff can give or take points with a reason)
+ [x] Badges/Achievements  (10 built-in badges with progress bars; custom badges: automatic (lessons, courses, quizzes,
+     perfect scores, on-time assignments, answers, streak, points) or given by staff; optional bonus points)
+ [x] Leaderboard  (organization or one course; this week / this month / all time; top 25 + "your rank";
+     can be hidden from students)
+ [x] Levels/Ranks  (8 levels from Beginner to Legend, names and points editable; level-up notification;
+     daily learning streak)
+ [x] Rewards  (catalogue with points cost and optional stock; students redeem, points are reserved;
+     admin approves or declines (points returned); notifications both ways)
+     Existing history: `php artisan lms:gamification-backfill` gives points/badges for past learning (once, no notifications)
+
+13.2 Live Classes  (students: menu → Live Classes, dashboard, course page; teachers: menu → Live Classes;
+     admins: Courses → Live classes, course page → Live classes)
+
+ [x] Zoom integration  (paste the Zoom meeting link + optional meeting ID/passcode; platform detected from the link)
+ [x] Google Meet integration  (paste the Meet link; Microsoft Teams and other links work the same way)
+     (no API keys needed; chosen on purpose: zero setup for each organization)
+ [x] Schedule live classes  (course, title, start, duration, description; students notified when scheduled,
+     changed or cancelled; reminder 1 hour before (scheduler); "Add to calendar" .ics; un-cancel; timezone aware)
+ [x] Attendance tracking  (Join button opens 15 min before: clicking it marks present, or late after 10 min;
+     teacher can change every student (present / late / absent / excused + note), "mark the rest absent",
+     attendance %, CSV download; 10 gamification points for attending, taken back if changed to absent)
+ [x] Recording storage  (upload the video to the LMS (counts in Media) or paste a link (Zoom cloud, Drive, YouTube);
+     students notified when the recording is added)
+
+13.3 Payment Integration  (admins: menu → Payments (Revenue / Plans / Payment settings);
+     students: course page → Buy, profile menu → Plans, Payments & invoices)
+
+ [x] Paid courses  (course price > 0 → "Buy for ₹X" on the course page; paying enrolls the student at once;
+     price paid stored on the enrollment; prices everywhere shown in the organization's currency)
+ [x] Payment gateway (Stripe/Razorpay)  (each organization chooses Razorpay or Stripe and enters its OWN keys,
+     so money goes straight to the school's account; Razorpay = popup checkout, Stripe = hosted checkout page;
+     confirmed by signature check on return AND by webhook (per-organization webhook URL), never counted twice;
+     keys stored encrypted; "Test connection" button; test-mode keys supported; no extra packages)
+ [x] Subscription plans  (school sells monthly / 3-month / 6-month / yearly plans covering all courses or selected
+     courses; student buys a plan, then "Enroll with your plan" on any covered course; renewing adds a period;
+     prepaid (no automatic card charge); reminder 3 days before the end (scheduler); access to plan courses stops
+     when the plan ends (completed courses and certificates stay); plans with active subscribers can't be deleted)
+ [x] Invoice generation  (PDF invoice for every payment, number per organization (prefix-year-00001);
+     business name, address, tax ID (GSTIN/VAT), tax % with prices including or excluding tax, footer;
+     students download from Payments & invoices, admins from Revenue; email receipt to the student)
+ [x] Revenue tracking  (Revenue page: this month / last month / all time / refunds, 12-month chart split by
+     courses and plans, top courses, active subscribers, filter + search, CSV export; admins notified of each sale;
+     full refund through the gateway in one click (course access / plan time removed))
+
+13.4 Mobile App  (SKIPPED for now, optional later; nothing else depends on it.
+     Notes for later: 14.1 security (2FA, permissions) should also apply to the API;
+     16.2 "API documentation" = only the payment webhooks until an API exists;
+     don't advertise a mobile app / REST API in 17.x marketing.)
+
+ [-] Flutter/React Native app
+ [-] API development
+ [-] Push notifications
+ [-] Offline mode
+
+13.5 AI Features  (super admin: System Settings → AI; admins: Settings → AI; teachers: grading pages;
+     students: dashboard / catalog, "Ask AI" chat button)
+
+     AI providers: OpenAI, Anthropic (Claude) or Google Gemini, chosen in settings (no extra packages).
+     Key: the super admin's platform key for every organization (with an optional monthly request limit
+     per organization), or the organization's own key (Settings → AI). Keys stored encrypted; "Test connection";
+     every request logged (feature, tokens) with this month's usage shown to both. Each feature can be
+     switched off per organization.
+
+ [x] AI-powered recommendations  ("Recommended for you" on the student dashboard and catalog: courses picked
+     by shared topics (tags), next level, teacher and popularity; AI chooses the best 3 and writes a personal
+     reason; cached 12 h; without AI or if it fails the rule-based reasons are shown)
+ [x] Auto-grading essays  (teacher-approved: "Suggest a grade with AI" on essay / short-answer quiz answers
+     (one or all answers of an attempt) and typed assignment answers; marks against the grading guide or the
+     new optional assignment "Marking rubric"; suggested score, feedback, strengths, improvements;
+     "Use suggestion" fills the form; the student sees nothing until the teacher saves; resubmitting clears it;
+     the student's text can't instruct the AI)
+ [x] Plagiarism detection  (inside the LMS, free: every written answer is compared word for word with the other
+     students' answers to the same assignment / question ("59% the same as Kabir's answer", with a link);
+     plus an AI "AI-written?" estimate (low / medium / high + reason), shown as an indication, not proof)
+ [x] Chatbot support  (students: "Ask AI" study assistant on every student page; knows their courses, the
+     course outline and the open lesson's text, and how to use the LMS; tutors instead of giving quiz /
+     assignment answers; hidden while a quiz is open; history per course, "New chat"; 20 messages / 10 min)
+
+
+✅ Phase 14: Security & Performance (COMPLETE)
+14.1 Security
+
+ [x] Two-factor authentication  (Profile → Two-factor sign-in, every role: authenticator app (Google / Microsoft
+     Authenticator, Authy) via QR code or setup key; backups: 6-digit code by email (10 min) and 8 one-time recovery
+     codes; "trust this device for 30 days"; codes can't be reused; 5 wrong tries → wait; turning on/off needs the
+     password; Settings → Security: optional / required for admins / admins + teachers / everyone (admin must have it
+     on first); people without it are sent to set it up; admins can reset it for a user who lost their phone)
+ [x] Role-based permissions (fine-grained)  (Users → Staff roles: built-in "Teacher" role (editable; defaults = old
+     behaviour) + custom roles, e.g. Coordinator / Grading assistant, assigned on the user page. Permissions: create,
+     publish, delete courses; manage ALL courses; enroll students; grade; reports; announcements; live classes;
+     moderate discussions. Checked on every route / Livewire action and the teacher menu adapts. Admins always have
+     everything; the amount paid stays admin-only)
+ [x] Activity logs  (Settings → Activity log for admins, "Activity Log" for the super admin across organizations:
+     sign-ins, failed sign-ins, lockouts, sign-outs, password changes/resets, 2FA on/off/reset/recovery codes, users
+     created/changed/deleted/imported, staff roles, courses created/status/deleted, enrollments, grading, refunds,
+     organization and system settings (names only, never secret values); who, when, IP and browser; search, type
+     and date filters, CSV export; kept 365 days by default (System Settings → Security & privacy), old entries deleted nightly)
+ [x] Data encryption  (phone numbers encrypted in the database (existing numbers converted by the migration),
+     on top of the already encrypted passwords (hashed), SMTP / payment / AI keys and 2FA secrets; System Settings →
+     Security & privacy → "Always use HTTPS": redirect to https, HSTS, secure-only cookies (works behind proxies, never
+     on APP_ENV=local); security headers on every page (nosniff, frame protection, referrer and permissions policy))
+ [x] GDPR compliance  (Profile → Your data & privacy, every role: download all my data (JSON: profile, courses,
+     progress, quiz answers, assignments, certificates, payments, messages, posts, chats, notifications, sign-ins);
+     "Ask to delete my account" (password, reason) → admins notified → Users → Deletion requests: approve or decline
+     with a reason (user notified); approve = name, email, phone, photo, messages, posts, chats, submitted files removed,
+     can't sign in, email to the old address; grades, attendance, payments kept as "Deleted user #id", certificates
+     revoked, invoice buyer anonymised. Admins: download / delete any user's personal data on the user page.
+     Cookie notice (essential cookies only) + privacy policy link (organization setting, platform default) in the
+     notice, on the sign-in page and in privacy settings)
+ [x] Backup system  (super admin → Backups: nightly 02:30 zip of the whole database (written by PHP, no mysqldump
+     needed; MySQL/MariaDB/SQLite) + uploaded files (storage/app/public + private, optional); keep the last N (default 7);
+     optional AES-256 zip password; "Back up now", download, delete; restore steps on the page; logged in the activity log)
+
+14.2 Performance
+
+ [x] Database indexing  (done in Phase 3–5 update)
+ [x] Query optimization  (all main pages profiled with realistic data: repeated queries removed (student dashboard
+     55→37, analytics 41→31, grading 17→12 queries; a quiz "questions count" no longer loads every question);
+     a test checks that page query counts don't grow when there is more data (no N+1); config / route / view caching
+     verified for "php artisan optimize")
+ [x] Caching (Redis)  (admin dashboard numbers and every analytics tab cached per organization; refreshed instantly
+     when users, courses, enrollments, attempts, submissions, certificates, payments or plans change (no stale numbers);
+     works with the file, database or Redis cache — with Redis the admin dashboard needs half the queries; System
+     Settings → Performance: cache / session / Redis / OPcache / config-cache / debug-mode status with tips, "Clear cache";
+     Redis set up through .env (CACHE_STORE / SESSION_DRIVER=redis))
+ [x] CDN for media files  (System Settings → Performance → CDN address: uploaded media (/storage) and CSS/JS (/build)
+     served from a pull-zone CDN (Cloudflare, BunnyCDN, CloudFront…); private files (assignment uploads, invoices,
+     certificates) still go through the app; browser caching (build files 1 year, media 1 week) and gzip compression
+     in public/.htaccess (tested on Apache))
+ [x] Lazy loading  (images and embedded players/PDFs load only when scrolled to (loading="lazy", decoding="async");
+     videos load only their first frame until played (preload="metadata"))
+ [x] Image optimization  (done in Phase 3–5 update)
+
+
+✅ Phase 15: Testing & Quality Assurance (COMPLETE; keep adding tests with every change)
+     Guide: tests/README.md. All PHP tests: "php artisan test" (297 tests, about 3,900 checks, on SQLite and strict MySQL/MariaDB).
+
+ [x] Unit tests  (tests/Unit, 41 tests: two-factor codes checked against the official RFC 6238 examples, base32,
+     plagiarism similarity, reading JSON out of AI replies, money, gamification levels, staff permission defaults,
+     activity log helpers, Razorpay and Stripe signature checks (wrong / replayed signatures refused), backup file
+     names, lesson HTML cleaning against 19 known attack tricks)
+ [x] Feature tests  (done in Phase 3–5 update; one per phase since then)
+ [x] Browser testing  (Playwright, tests/Browser: real Chrome; sign-in for every role, every menu page of every role
+     plus key inner pages without server or JavaScript errors, a student's full day (lesson, quiz, assignment,
+     discussion), admin adds a user, teacher posts an announcement; test school from BrowserTestSeeder (refuses to run
+     in production or on a database with users); 41 checks, repeatable on the same database)
+ [x] Mobile responsive testing  (same tests on tablet 820px, phone (Pixel 5) and small phone 320px: no sideways
+     scrolling on any page, phone menu reachable. Found and fixed: the cookie notice covered buttons at the bottom of
+     long forms on phones (page now leaves room under it))
+ [x] Security testing  (tests/Feature/Security, walks EVERY route automatically: sign-in needed except a fixed
+     public list; each role turned away from other roles' areas; a user of one school can't open or change another
+     school's records (checked on every route with records from another school, including that nothing is created
+     for the intruder); hostile text in every name/title/message never runs on any page; odd input (SQL-style,
+     very long, lists) never breaks a page; no self-promotion to admin or another school; password guessing slowed;
+     security headers; private files need signed links; npm audit.
+     Found and fixed:
+       - lesson text (editor HTML) could carry scripts that run for students and admins → cleaned on save and on
+         display (App\Support\SafeHtml: keeps formatting, tables, links, images, YouTube/Vimeo embeds)
+       - the installer package's web updater (/update) could be opened by anyone and runs migrations and the demo
+         seeder → only signed-in super admins (others get 404); the demo seeder never adds demo accounts to a
+         database that already has users
+       - turned-off users and users of inactive/suspended organizations could still sign in → refused at sign-in,
+         and anyone signed in is signed out on their next click
+       - names starting with = + - @ in payment, activity-log and attendance CSV exports could run as Excel formulas
+       - hand-made links with lists in filters (?q[]=x) or unreadable dates broke 15 pages with an error
+       - axios (JavaScript) moderate advisory → update to 1.23)
+ [x] Performance testing  (tests/Feature/Performance: every page for every role with a busy school (120 students,
+     6 courses, attempts, submissions) must stay under 60 queries and 1.5 s (busiest today: course report 52);
+     load test tests/Load/load-test.mjs (no extra packages): N people at once for N seconds, p50/p95/max per page,
+     PASS/FAIL; baseline on the development server: 8 people, 421 pages in 20 s, 0 errors, p95 537 ms)
+ [x] User acceptance testing (UAT)  (tests/UAT_CHECKLIST.md: 69 checks for everyone / super admin / org admin /
+     teacher / student, with result and notes columns, sign-off and issue list; run on the BrowserTestSeeder school)
+
+
+⏳ Phase 16: Documentation (END PHASE)
+16.1 User Documentation
+
+ [ ] Installation guide
+ [ ] Super Admin guide
+ [ ] Organization Admin guide
+ [ ] Teacher guide
+ [ ] Student guide
+ [ ] FAQ section
+
+16.2 Developer Documentation
+
+ [ ] API documentation
+ [ ] Database schema
+ [ ] Code structure
+ [ ] Deployment guide
+ [ ] Customization guide
+
+16.3 Video Tutorials
+
+ [ ] Installation tutorial
+ [ ] Admin walkthrough
+ [ ] Course creation tutorial
+ [ ] Quiz creation tutorial
+ [ ] Student experience walkthrough
+
+
+⏳ Phase 17: Deployment & Launch (FINAL PHASE)
+17.1 Pre-Launch
+
+ [ ] Code review
+ [ ] Security audit
+ [ ] Performance testing
+ [ ] Demo data setup
+ [ ] Demo video creation
+ [ ] Marketing materials
+
+17.2 Installation Wizard
+
+ [ ] Welcome screen
+ [ ] Requirements check
+ [ ] Database setup
+ [ ] License verification
+ [ ] Admin account creation
+ [ ] Completion screen
+
+17.3 Update System
+
+ [ ] Version checking
+ [ ] Auto-update feature
+ [ ] Changelog display
+ [ ] Backup before update
+
+17.4 License Management
+
+ [ ] License key generation
+ [ ] Domain verification
+ [ ] License activation
+ [ ] License deactivation
+
+17.5 Launch
+
+ [ ] CodeCanyon listing
+ [ ] Landing page
+ [ ] Demo site
+ [ ] Support system setup
+ [ ] Initial marketing

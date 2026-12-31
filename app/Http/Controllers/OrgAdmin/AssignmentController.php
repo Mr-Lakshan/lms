@@ -249,7 +249,7 @@ class AssignmentController extends Controller
             $message = 'Grade saved.';
         }
         \App\Support\ActivityLog::record('grading.assignment', $submission, ($data['action'] === 'return' ? 'Returned ' : 'Graded ') . ($submission->user?->name ?? 'a student')
-            . "'s \"{$submission->assignment->title}\"" . ($data['action'] === 'return' ? ' for changes' : ': ' . $submission->fresh()->marks . ' / ' . $submission->assignment->max_marks));
+            . "'s \"{$submission->assignment->title}\"" . ($data['action'] === 'return' ? ' for changes' : ': ' . (float) $submission->fresh()->final_marks . ' / ' . $submission->assignment->max_marks));
 
         if ($request->boolean('next') && ($nextId = $submission->assignment->submissions()->where('status', 'submitted')->orderBy('submitted_at')->value('id'))) {
             return redirect()->route('admin.assignments.submissions.show', $nextId)->with('success', $message . ' Here is the next one.');

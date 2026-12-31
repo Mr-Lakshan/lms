@@ -14,3 +14,11 @@
         @if(! $tfOn && $tf->requiredFor(auth()->user()))<span class="text-sm text-amber-700">{{ __('Required by your organization') }}</span>@endif
     </div>
 </section>
+
+<section class="mt-8">
+    <header>
+        <h2 class="text-lg font-medium text-gray-900">{{ __('Your data & privacy') }}</h2>
+        <p class="mt-1 text-sm text-gray-600">{{ __('Download a copy of your data or ask for your account to be deleted.') }}</p>
+    </header>
+    <a href="{{ route('privacy.show') }}" class="mt-3 inline-block text-sm font-medium text-primary-700 hover:underline">{{ __('Open privacy settings') }}</a>
+</section>

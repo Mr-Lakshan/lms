@@ -11,6 +11,14 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Phase 15 security fix: demo accounts (password "password") are only for a new, empty
+        // database. The web updater runs this seeder too, so never add them to a live site.
+        if (User::query()->exists()) {
+            $this->command?->warn('Users already exist - demo data not added.');
+
+            return;
+        }
+
         // Super Admin (no organization)
         User::create([
             'name' => 'Super Admin',

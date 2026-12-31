@@ -81,8 +81,16 @@ class PaymentController extends Controller
 
     private function filtered(Request $request, string $status, ?string $purpose, string $search)
     {
-        $from = $request->date('from');
-        $to = $request->date('to');
+        // Phase 15: a typed-in date that can't be read is ignored instead of breaking the page.
+        $date = function (string $key) use ($request) {
+            try {
+                return $request->filled($key) ? \Illuminate\Support\Carbon::parse((string) $request->query($key)) : null;
+            } catch (\Throwable) {
+                return null;
+            }
+        };
+        $from = $date('from');
+        $to = $date('to');
 
         return Payment::where('organization_id', $this->org()->id)
             ->when($status !== 'all', fn ($q) => $q->where('status', $status))
@@ -106,10 +114,11 @@ class PaymentController extends Controller
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['Date', 'Invoice', 'Student', 'Email', 'Item', 'Type', 'Amount', 'Tax', 'Total', 'Currency', 'Gateway', 'Gateway payment ID', 'Status']);
             foreach ($rows as $p) {
-                fputcsv($out, [
+                // Phase 15: names starting with = + - @ can't run as spreadsheet formulas.
+                fputcsv($out, array_map([\App\Services\ReportExporter::class, 'safeText'], [
                     Regional::datetime($p->paid_at ?? $p->created_at), $p->invoice?->number, $p->user?->name, $p->user?->email,
                     $p->description, $p->purpose, $p->amount, $p->tax, $p->total, $p->currency, $p->gatewayName(), $p->gateway_payment_id, $p->statusLabel(),
-                ]);
+                ]));
             }
             fclose($out);
         }, 'payments-' . now()->format('Y-m-d') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

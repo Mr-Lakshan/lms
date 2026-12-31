@@ -34,6 +34,7 @@ class SettingsController extends Controller
             'email' => 'nullable|email',
             'phone' => 'nullable|string|max:20',
             'address' => 'nullable|string',
+            'privacy_policy_url' => ['nullable', 'url:https,http', 'max:500'],
 
             // Logo
             'logo' => 'nullable|image|mimes:jpeg,jpg,png,svg,webp|max:' . config('lms.uploads.max_kb.logo'),

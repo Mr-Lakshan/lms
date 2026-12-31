@@ -18,3 +18,6 @@ Artisan::command('inspire', function () {
 
 // LMS: delete activity log entries older than the retention period (System Settings → Security, default 365 days).
 \Illuminate\Support\Facades\Schedule::command('lms:prune-activity')->dailyAt('03:20')->withoutOverlapping();
+
+// LMS: nightly backup of the database and uploads (System Settings → Backups; on by default, keeps the last 7).
+\Illuminate\Support\Facades\Schedule::command('lms:backup')->dailyAt('02:30')->withoutOverlapping();

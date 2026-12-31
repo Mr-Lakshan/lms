@@ -100,7 +100,12 @@ class Quiz extends Model
 
     public function getQuestionsCountAttribute()
     {
-        return $this->questions->count();
+        // Use withCount('questions') when the query did that, instead of loading every question.
+        if (array_key_exists('questions_count', $this->attributes)) {
+            return (int) $this->attributes['questions_count'];
+        }
+
+        return $this->relationLoaded('questions') ? $this->questions->count() : $this->questions()->count();
     }
 
     /** How many questions each attempt shows (pool size, capped by the number of questions). */

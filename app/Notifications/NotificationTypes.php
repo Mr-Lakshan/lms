@@ -30,6 +30,7 @@ class NotificationTypes
         'live_class_reminder' => ['Live class reminders', 'A live class starts within the hour.', ['student'], true, true],
         'payment' => ['Payment receipts', 'A payment goes through, with its invoice.', ['student'], true, true],
         'subscription' => ['Plan reminders', 'Your plan is about to end.', ['student'], true, true],
+        'privacy' => ['Privacy requests', 'Account deletion requests and their outcome.', ['org_admin', 'teacher', 'student'], true, true],
         'sale' => ['New sales', 'A student pays for a course or plan.', ['org_admin'], true, false],
         'badge_earned' => ['Badges earned', 'You earn a new badge.', ['student'], true, false],
         'level_up' => ['Level ups', 'You reach a new level.', ['student'], true, false],

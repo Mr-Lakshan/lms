@@ -125,7 +125,7 @@
                 </div>
 
                 @if($q->image_url)
-                    <img src="{{ $q->image_url }}" alt="" class="mt-3 max-h-48 rounded border border-gray-200">
+                    <img loading="lazy" decoding="async" src="{{ $q->image_url }}" alt="" class="mt-3 max-h-48 rounded border border-gray-200">
                 @endif
 
                 <div class="mt-4 grid grid-cols-1 {{ $manual && $q->sample_answer ? 'md:grid-cols-2' : '' }} gap-4">

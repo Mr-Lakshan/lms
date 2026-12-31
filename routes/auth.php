@@ -47,6 +47,14 @@ Route::middleware('auth')->prefix('security/two-factor')->name('two-factor.')->c
     Route::delete('/', 'disable')->middleware('throttle:10,1')->name('disable');
 });
 
+// Your data & privacy (GDPR, Phase 14.1)
+Route::middleware('auth')->prefix('security/privacy')->name('privacy.')->controller(\App\Http\Controllers\Security\PrivacyController::class)->group(function () {
+    Route::get('/', 'show')->name('show');
+    Route::get('/export', 'export')->middleware('throttle:5,1')->name('export');
+    Route::post('/delete-request', 'requestDeletion')->middleware('throttle:5,1')->name('delete-request');
+    Route::delete('/delete-request', 'cancelRequest')->name('cancel-request');
+});
+
 Route::middleware('auth')->group(function () {
     Route::get('verify-email', EmailVerificationPromptController::class)
         ->name('verification.notice');

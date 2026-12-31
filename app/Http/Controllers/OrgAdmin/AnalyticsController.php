@@ -24,13 +24,16 @@ class AnalyticsController extends Controller
         $organization = $request->user()->organization;
         $analytics->forRequest($organization, $request);
 
-        $data = match ($tab) {
+        // Phase 14.2: cached per organization, tab and date range; refreshed automatically when the data changes.
+        $range = $analytics->range();
+        $key = 'analytics.' . $tab . '.' . md5(json_encode([(string) $range['from'], (string) $range['to'], $request->input('sort'), config('app.timezone')]));
+        $data = \App\Support\OrgCache::remember($organization->id, $key, fn () => match ($tab) {
             'users' => $analytics->users(),
             'courses' => $analytics->courses((string) $request->input('sort', 'enrollments')),
             'enrollments' => $analytics->enrollmentsReport(),
             'revenue' => $analytics->revenue(),
             default => $analytics->overview(),
-        };
+        }, 300);
 
         return view('orgadmin.analytics.' . $tab, [
             'tab' => $tab,

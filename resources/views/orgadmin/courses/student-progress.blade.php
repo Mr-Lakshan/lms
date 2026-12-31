@@ -24,7 +24,7 @@
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div class="flex items-center gap-4">
                 @if($student->avatar_url)
-                    <img src="{{ $student->avatar_url }}" alt="" class="h-14 w-14 rounded-full object-cover">
+                    <img loading="lazy" decoding="async" src="{{ $student->avatar_url }}" alt="" class="h-14 w-14 rounded-full object-cover">
                 @else
                     <div class="h-14 w-14 rounded-full bg-primary-500 flex items-center justify-center text-white font-semibold">{{ $student->initials }}</div>
                 @endif

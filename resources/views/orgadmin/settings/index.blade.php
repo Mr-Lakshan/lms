@@ -86,6 +86,17 @@
                             <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                         @enderror
                     </div>
+
+                    <!-- Privacy policy (Phase 14.1) -->
+                    <div class="md:col-span-2">
+                        <label for="privacy_policy_url" class="block text-sm font-medium text-gray-700 mb-2">Privacy policy link</label>
+                        <input type="url" name="privacy_policy_url" id="privacy_policy_url" value="{{ old('privacy_policy_url', $organization->privacy_policy_url) }}" placeholder="https://yourschool.com/privacy"
+                            class="block w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition duration-150 @error('privacy_policy_url') border-red-500 @enderror">
+                        <p class="mt-1 text-xs text-gray-500">Shown in the cookie notice, on the sign-in page and in everyone's privacy settings. Empty = the platform's link (if any).</p>
+                        @error('privacy_policy_url')
+                            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
+                    </div>
                 </div>
             </div>
 
@@ -111,11 +122,11 @@
                         <label class="block text-sm font-medium text-gray-700 mb-2">Current Logo</label>
                         <div class="w-32 h-32 rounded-lg border border-gray-200 bg-gray-50 flex items-center justify-center overflow-hidden">
                             <template x-if="preview">
-                                <img :src="preview" alt="Logo preview" class="object-contain w-full h-full">
+                                <img loading="lazy" decoding="async" :src="preview" alt="Logo preview" class="object-contain w-full h-full">
                             </template>
                             <template x-if="!preview">
                                 @if($organization->logo_url)
-                                    <img src="{{ $organization->logo_url }}" alt="Logo" class="object-contain w-full h-full">
+                                    <img loading="lazy" decoding="async" src="{{ $organization->logo_url }}" alt="Logo" class="object-contain w-full h-full">
                                 @else
                                     <span class="text-xs text-gray-400">No logo</span>
                                 @endif

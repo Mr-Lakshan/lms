@@ -53,13 +53,13 @@ class DashboardController extends Controller
             ->where(fn ($q) => $q->whereNull('lesson_id')->orWhereHas('lesson', fn ($l) => $l->where('is_published', true)))
             ->with(['course', 'lesson'])
             ->withCount('questions')
+            // One query for "waiting for grading" / "in progress", not two per quiz.
+            ->withExists([
+                'attempts as user_pending' => fn ($q) => $q->where('user_id', $user->id)->where('status', 'completed'),
+                'attempts as user_in_progress' => fn ($q) => $q->where('user_id', $user->id)->where('status', 'in_progress'),
+            ])
             ->limit(6)
-            ->get()
-            ->map(function (Quiz $quiz) use ($user) {
-                $quiz->user_pending = $quiz->attempts()->where('user_id', $user->id)->where('status', 'completed')->exists();
-                $quiz->user_in_progress = $quiz->attempts()->where('user_id', $user->id)->where('status', 'in_progress')->exists();
-                return $quiz;
-            });
+            ->get();
 
         // Assignments still to hand in, nearest deadline first.
         $upcoming_assignments = \App\Models\Assignment::visible()

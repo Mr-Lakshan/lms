@@ -161,19 +161,20 @@ class LiveClassController extends Controller
         return response()->streamDownload(function () use ($roster, $liveClass) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF"); // Excel: UTF-8
-            fputcsv($out, ['Class', $liveClass->title]);
-            fputcsv($out, ['Course', $liveClass->course->title]);
+            $safe = fn (array $row) => array_map([\App\Services\ReportExporter::class, 'safeText'], $row); // Phase 15: no spreadsheet formulas
+            fputcsv($out, $safe(['Class', $liveClass->title]));
+            fputcsv($out, $safe(['Course', $liveClass->course->title]));
             fputcsv($out, ['Date', Regional::datetime($liveClass->starts_at)]);
             fputcsv($out, []);
             fputcsv($out, ['Student', 'Email', 'Status', 'Joined at', 'Joins', 'Note']);
             foreach ($roster as $r) {
                 $a = $r['attendance'];
-                fputcsv($out, [
+                fputcsv($out, $safe([
                     $r['student']->name, $r['student']->email,
                     $a?->status ? LiveClassAttendance::STATUSES[$a->status] : 'Not marked',
                     $a?->joined_at ? Regional::datetime($a->joined_at) : '',
                     $a?->join_count ?? 0, $a?->note ?? '',
-                ]);
+                ]));
             }
             fclose($out);
         }, $name, ['Content-Type' => 'text/csv; charset=UTF-8']);

@@ -40,5 +40,6 @@
                 <p class="mt-6 text-sm text-gray-600">{{ __('Need help?') }} <a href="mailto:{{ config('lms.support_email') }}" class="text-primary-700 hover:underline">{{ config('lms.support_email') }}</a></p>
             @endif
         </div>
-    </body>
+        @include('partials.cookie-notice')
+</body>
 </html>

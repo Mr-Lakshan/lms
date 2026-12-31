@@ -8,7 +8,7 @@
         </video>
     @elseif($lesson->embed_url)
         <div class="relative rounded-lg overflow-hidden bg-black" style="padding-bottom: 56.25%;">
-            <iframe src="{{ $lesson->embed_url }}" class="absolute inset-0 w-full h-full" frameborder="0"
+            <iframe loading="lazy" src="{{ $lesson->embed_url }}" class="absolute inset-0 w-full h-full" frameborder="0"
                 allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
         </div>
     @elseif($lesson->video_url)
@@ -24,7 +24,7 @@
 {{-- PDF --}}
 @if($lesson->isPdf())
     @if($lesson->pdf_url)
-        <iframe src="{{ $lesson->pdf_url }}#toolbar=1" class="w-full rounded-lg border border-gray-200" style="height: 75vh;"></iframe>
+        <iframe loading="lazy" src="{{ $lesson->pdf_url }}#toolbar=1" class="w-full rounded-lg border border-gray-200" style="height: 75vh;"></iframe>
         <a href="{{ $lesson->pdf_url }}" target="_blank" rel="noopener" class="inline-flex items-center text-sm text-primary-600 hover:underline">Open / download PDF</a>
     @else
         <div class="p-8 text-center text-gray-500 bg-gray-50 rounded-lg">No PDF uploaded for this lesson yet.</div>
@@ -48,9 +48,9 @@
     </div>
 @endif
 
-{{-- TEXT (rich HTML from the editor, written by staff) --}}
+{{-- TEXT (rich HTML from the editor, written by staff; cleaned by SafeHtml before showing) --}}
 @if($lesson->isText() && $lesson->content)
-    <article class="prose max-w-none text-gray-800 leading-relaxed lesson-content">{!! $lesson->content !!}</article>
+    <article class="prose max-w-none text-gray-800 leading-relaxed lesson-content">{!! $lesson->safe_content !!}</article>
 @endif
 
 {{-- ASSIGNMENT (brief only; the student player adds the submission form) --}}
@@ -62,7 +62,7 @@
 @if($lesson->hasImages())
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         @foreach($lesson->image_urls as $url)
-            <a href="{{ $url }}" target="_blank"><img src="{{ $url }}" alt="" class="w-full rounded-lg border border-gray-200 object-cover"></a>
+            <a href="{{ $url }}" target="_blank"><img loading="lazy" decoding="async" src="{{ $url }}" alt="" class="w-full rounded-lg border border-gray-200 object-cover"></a>
         @endforeach
     </div>
 @endif

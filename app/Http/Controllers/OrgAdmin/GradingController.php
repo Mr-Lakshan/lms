@@ -32,10 +32,13 @@ class GradingController extends Controller
             ->paginate(20)
             ->withQueryString();
 
+        // One grouped query for the three tab counts.
+        $byStatus = $this->scopedAttempts()->whereIn('status', ['completed', 'graded', 'in_progress'])
+            ->selectRaw('status, COUNT(*) as n')->groupBy('status')->pluck('n', 'status');
         $counts = [
-            'completed' => $this->scopedAttempts()->pendingReview()->count(),
-            'graded' => $this->scopedAttempts()->where('status', 'graded')->count(),
-            'in_progress' => $this->scopedAttempts()->where('status', 'in_progress')->count(),
+            'completed' => (int) ($byStatus['completed'] ?? 0), // = pendingReview()
+            'graded' => (int) ($byStatus['graded'] ?? 0),
+            'in_progress' => (int) ($byStatus['in_progress'] ?? 0),
         ];
 
         $courses = $this->scopedCourses()->orderBy('title')->get(['id', 'title']);
@@ -209,9 +212,11 @@ class GradingController extends Controller
         return Course::manageableBy($user);
     }
 
+    private ?\Illuminate\Support\Collection $scopedCourseIds = null;
+
     private function scopedAttempts(): Builder
     {
-        $courseIds = $this->scopedCourses()->pluck('id');
+        $courseIds = $this->scopedCourseIds ??= $this->scopedCourses()->pluck('id');
 
         return QuizAttempt::whereHas('quiz', fn ($q) => $q->whereIn('course_id', $courseIds));
     }

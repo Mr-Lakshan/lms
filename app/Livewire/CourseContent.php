@@ -274,7 +274,8 @@ class CourseContent extends Component
             $attributes = [
                 'title' => $this->lessonTitle,
                 'content_type' => $this->lessonContentType,
-                'content' => $this->lessonContent,
+                // Phase 15: rich text is cleaned on save as well as when shown.
+                'content' => $this->lessonContentType === 'text' ? \App\Support\SafeHtml::clean($this->lessonContent) : $this->lessonContent,
                 'video_url' => $this->lessonVideoUrl ?: null,
                 'external_url' => $this->lessonContentType === 'link' ? $this->lessonExternalUrl : ($this->lessonExternalUrl ?: null),
                 'pdf_file' => $pdfPath,

@@ -54,6 +54,14 @@ Route::get('/dashboard', function () {
 Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('superadmin.')->group(function () {
     Route::get('/activity', [\App\Http\Controllers\ActivityLogController::class, 'index'])->name('activity.index');
     Route::get('/activity/export', [\App\Http\Controllers\ActivityLogController::class, 'export'])->name('activity.export');
+    // Backups (Phase 14.1)
+    Route::prefix('backups')->name('backups.')->controller(\App\Http\Controllers\SuperAdmin\BackupController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::put('/settings', 'update')->name('settings');
+        Route::post('/', 'run')->middleware('throttle:5,1')->name('run');
+        Route::get('/{name}', 'download')->where('name', 'backup-[0-9-]+\.zip')->name('download');
+        Route::delete('/{name}', 'destroy')->where('name', 'backup-[0-9-]+\.zip')->name('destroy');
+    });
     Route::get('/dashboard', [SuperAdminDashboard::class, 'index'])->name('dashboard');
     Route::resource('organizations', OrganizationController::class);
 
@@ -61,8 +69,9 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('superadmin')->name('sup
     Route::get('/settings', [\App\Http\Controllers\SuperAdmin\SettingsController::class, 'index'])->name('settings.index');
     Route::post('/settings/test-email', [\App\Http\Controllers\SuperAdmin\SettingsController::class, 'testEmail'])->name('settings.test-email');
     Route::post('/settings/test-ai', [\App\Http\Controllers\SuperAdmin\SettingsController::class, 'testAi'])->name('settings.test-ai');
+    Route::post('/settings/clear-cache', [\App\Http\Controllers\SuperAdmin\SettingsController::class, 'clearCache'])->name('settings.clear-cache');
     Route::put('/settings/{section}', [\App\Http\Controllers\SuperAdmin\SettingsController::class, 'update'])
-        ->whereIn('section', ['general', 'email', 'uploads', 'regional', 'language', 'ai'])->name('settings.update');
+        ->whereIn('section', ['general', 'email', 'uploads', 'regional', 'language', 'ai', 'security', 'performance'])->name('settings.update');
 });
 
 // Teacher Routes
@@ -225,6 +234,12 @@ Route::middleware(['auth', 'role:org_admin'])->prefix('admin')->name('admin.')->
     Route::post('/users/import', [UserController::class, 'import'])->name('users.import');
     Route::patch('/users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
     Route::post('/users/{user}/two-factor/reset', [UserController::class, 'resetTwoFactor'])->name('users.two-factor.reset');
+    // Privacy / GDPR (Phase 14.1)
+    Route::get('/users/{user}/personal-data', [\App\Http\Controllers\OrgAdmin\PrivacyController::class, 'exportUser'])->name('users.personal-data');
+    Route::post('/users/{user}/erase', [\App\Http\Controllers\OrgAdmin\PrivacyController::class, 'eraseUser'])->name('users.erase');
+    Route::get('/privacy-requests', [\App\Http\Controllers\OrgAdmin\PrivacyController::class, 'index'])->name('privacy.index');
+    Route::post('/privacy-requests/{deletionRequest}/approve', [\App\Http\Controllers\OrgAdmin\PrivacyController::class, 'approve'])->name('privacy.approve');
+    Route::post('/privacy-requests/{deletionRequest}/reject', [\App\Http\Controllers\OrgAdmin\PrivacyController::class, 'reject'])->name('privacy.reject');
     // Staff roles & permissions, security settings, activity log (Phase 14.1)
     Route::prefix('roles')->name('roles.')->controller(\App\Http\Controllers\OrgAdmin\StaffRoleController::class)->group(function () {
         Route::get('/', 'index')->name('index');

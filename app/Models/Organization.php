@@ -18,6 +18,7 @@ class Organization extends Model
         'phone',
         'logo',
         'address',
+        'privacy_policy_url',
         'license_key',
         'status',
         'license_expires_at',

@@ -37,10 +37,10 @@
 
                 <div class="flex items-center gap-5">
                     <div class="h-20 w-20 rounded-full overflow-hidden bg-primary-500 flex items-center justify-center flex-shrink-0">
-                        <template x-if="preview"><img :src="preview" alt="" class="h-full w-full object-cover"></template>
+                        <template x-if="preview"><img loading="lazy" decoding="async" :src="preview" alt="" class="h-full w-full object-cover"></template>
                         <template x-if="!preview">
                             @if($user->avatar_url)
-                                <img src="{{ $user->avatar_url }}" alt="" class="h-full w-full object-cover">
+                                <img loading="lazy" decoding="async" src="{{ $user->avatar_url }}" alt="" class="h-full w-full object-cover">
                             @else
                                 <span class="text-white text-xl font-semibold">{{ $user->initials }}</span>
                             @endif

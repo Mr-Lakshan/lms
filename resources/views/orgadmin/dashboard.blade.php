@@ -9,7 +9,7 @@
         <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
             <div class="flex items-center gap-4">
                 @if($organization->logo_url)
-                    <img src="{{ $organization->logo_url }}" alt="{{ $organization->name }} logo" class="h-12 w-12 rounded-lg object-contain border border-gray-200 bg-white">
+                    <img loading="lazy" decoding="async" src="{{ $organization->logo_url }}" alt="{{ $organization->name }} logo" class="h-12 w-12 rounded-lg object-contain border border-gray-200 bg-white">
                 @endif
                 <div>
                     <h2 class="text-2xl font-bold text-gray-800">Welcome back, {{ auth()->user()->name }}!</h2>
@@ -129,7 +129,7 @@
                 <div class="py-3 flex items-center justify-between gap-4">
                     <div class="flex items-center min-w-0">
                         @if($course->thumbnail_url)
-                            <img src="{{ $course->thumbnail_url }}" alt="" class="h-10 w-14 rounded object-cover flex-shrink-0">
+                            <img loading="lazy" decoding="async" src="{{ $course->thumbnail_url }}" alt="" class="h-10 w-14 rounded object-cover flex-shrink-0">
                         @else
                             <div class="h-10 w-14 rounded bg-primary-100 flex-shrink-0"></div>
                         @endif

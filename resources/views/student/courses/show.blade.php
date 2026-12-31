@@ -53,7 +53,7 @@
             <!-- Action panel -->
             <div class="bg-cream-100 lg:border-l border-gray-200 p-6 sm:p-8 flex flex-col">
                 @if($course->thumbnail_url)
-                    <img src="{{ $course->thumbnail_url }}" alt="" class="w-full h-40 object-cover rounded-lg mb-5">
+                    <img loading="lazy" decoding="async" src="{{ $course->thumbnail_url }}" alt="" class="w-full h-40 object-cover rounded-lg mb-5">
                 @endif
 
                 @if($enrolled)

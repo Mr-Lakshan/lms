@@ -35,10 +35,11 @@ class ActivityLogController extends Controller
             $out = fopen('php://output', 'w');
             fputcsv($out, array_filter(['Time', $super ? 'Organization' : null, 'User', 'Email', 'Action', 'Details', 'IP address']));
             foreach ($rows as $log) {
-                fputcsv($out, array_values(array_filter([
+                // Phase 15: values starting with = + - @ can't run as spreadsheet formulas.
+                fputcsv($out, array_map([\App\Services\ReportExporter::class, 'safeText'], array_values(array_filter([
                     Regional::datetime($log->created_at), $super ? ($log->organization?->name ?? '—') : null,
                     $log->user?->name ?? '—', $log->user?->email ?? '', $log->label(), $log->description, $log->ip,
-                ], fn ($v) => $v !== null)));
+                ], fn ($v) => $v !== null))));
             }
             fclose($out);
         }, 'activity-log-' . now()->format('Y-m-d') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);

@@ -105,7 +105,7 @@
             <div class="bg-white rounded-lg shadow-sm overflow-hidden flex flex-col">
                 <a href="{{ route('student.courses.show', $course) }}" class="block h-32 bg-primary-100 relative">
                     @if($course->thumbnail_url)
-                        <img src="{{ $course->thumbnail_url }}" alt="" class="w-full h-full object-cover">
+                        <img loading="lazy" decoding="async" src="{{ $course->thumbnail_url }}" alt="" class="w-full h-full object-cover">
                     @endif
                     @if($enrollment->isCompleted())
                         <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-semibold bg-green-600 text-white">Completed</span>
@@ -138,6 +138,8 @@
         </div>
         @endif
     </section>
+
+    @include('student.partials.recommendations', ['recommendations' => $recommendations])
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Work to do: assignments (by deadline) and quizzes -->

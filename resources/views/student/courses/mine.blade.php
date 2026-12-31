@@ -23,7 +23,7 @@
         @php $course = $enrollment->course; $pct = (int) round((float) $enrollment->progress_percentage); @endphp
         <div class="p-5 flex flex-col md:flex-row md:items-center gap-4">
             <a href="{{ route('student.courses.show', $course) }}" class="h-20 w-32 rounded-lg bg-primary-100 flex-shrink-0 overflow-hidden">
-                @if($course->thumbnail_url)<img src="{{ $course->thumbnail_url }}" alt="" class="w-full h-full object-cover">@endif
+                @if($course->thumbnail_url)<img loading="lazy" decoding="async" src="{{ $course->thumbnail_url }}" alt="" class="w-full h-full object-cover">@endif
             </a>
             <div class="flex-1 min-w-0">
                 <a href="{{ route('student.courses.show', $course) }}" class="font-semibold text-gray-900 hover:text-primary-600">{{ $course->title }}</a>

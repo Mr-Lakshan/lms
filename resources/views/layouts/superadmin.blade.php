@@ -40,6 +40,10 @@
                                 class="inline-flex items-center px-1 pt-1 border-b-2 {{ request()->routeIs('superadmin.activity.*') ? 'border-primary-600 text-gray-900' : 'border-transparent text-gray-500 hover:text-primary-600 hover:border-primary-300' }} text-sm font-medium transition duration-150">
                                 Activity Log
                             </a>
+                            <a href="{{ route('superadmin.backups.index') }}"
+                                class="inline-flex items-center px-1 pt-1 border-b-2 {{ request()->routeIs('superadmin.backups.*') ? 'border-primary-600 text-gray-900' : 'border-transparent text-gray-500 hover:text-primary-600 hover:border-primary-300' }} text-sm font-medium transition duration-150">
+                                Backups
+                            </a>
                         </div>
                     </div>
 
@@ -100,6 +104,7 @@
             </div>
         </main>
     </div>
+    @include('partials.cookie-notice')
 </body>
 
 </html>

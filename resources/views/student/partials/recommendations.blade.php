@@ -10,7 +10,7 @@
         @php $c = $rec['course']; @endphp
         <a href="{{ route('student.courses.show', $c) }}" class="group bg-white rounded-lg shadow-sm border border-gray-100 p-4 flex gap-4 hover:border-primary-300 hover:shadow">
             <span class="shrink-0 w-16 h-16 rounded-lg bg-primary-100 overflow-hidden">
-                @if($c->thumbnail_url)<img src="{{ $c->thumbnail_url }}" alt="" class="w-full h-full object-cover">@endif
+                @if($c->thumbnail_url)<img loading="lazy" decoding="async" src="{{ $c->thumbnail_url }}" alt="" class="w-full h-full object-cover">@endif
             </span>
             <span class="min-w-0">
                 <span class="block font-semibold text-gray-900 group-hover:text-primary-700 line-clamp-2">{{ $c->title }}</span>

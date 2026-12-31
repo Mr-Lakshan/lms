@@ -13,7 +13,7 @@
     $panelNavLinks = [
         ['route' => 'admin.dashboard', 'match' => 'admin.dashboard', 'label' => 'Dashboard'],
         ['route' => 'admin.analytics', 'match' => 'admin.analytics*', 'label' => 'Analytics'],
-        ['route' => 'admin.users.index', 'match' => ['admin.users.*', 'admin.roles.*'], 'label' => 'Users'],
+        ['route' => 'admin.users.index', 'match' => ['admin.users.*', 'admin.roles.*', 'admin.privacy.*'], 'label' => 'Users'],
         ['route' => 'admin.courses.index', 'match' => ['admin.courses.*', 'admin.lessons.*', 'admin.quizzes.*'], 'label' => 'Courses'],
         ['route' => 'admin.grading.index', 'match' => ['admin.grading.*', 'admin.assignments.*'], 'label' => 'Grading', 'badge' => auth()->user()->pendingGradingCount()],
         ['route' => 'admin.announcements.index', 'match' => ['admin.announcements.*', 'announcements.inbox'], 'label' => 'Announcements'],
@@ -149,6 +149,7 @@
 
     {{-- Alpine comes from resources/js/app.js (or from Livewire on Livewire pages). Loading it again from a CDN breaks wire:model. --}}
     @stack('scripts')
+    @include('partials.cookie-notice')
 </body>
 
 </html>

@@ -21,7 +21,7 @@
         @endphp
         <a href="{{ route('messages.show', $conversation) }}" class="flex items-start gap-4 p-4 hover:bg-gray-50 {{ $unread ? 'bg-primary-50/40' : '' }}">
             @if($other?->avatar_url)
-                <img src="{{ $other->avatar_url }}" alt="" class="h-10 w-10 rounded-full object-cover flex-shrink-0">
+                <img loading="lazy" decoding="async" src="{{ $other->avatar_url }}" alt="" class="h-10 w-10 rounded-full object-cover flex-shrink-0">
             @else
                 <div class="h-10 w-10 rounded-full bg-primary-500 flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">{{ $other?->initials ?? '?' }}</div>
             @endif

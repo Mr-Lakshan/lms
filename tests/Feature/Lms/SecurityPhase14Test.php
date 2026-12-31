@@ -348,6 +348,17 @@ class SecurityPhase14Test extends TestCase
         $this->actingAs($super)->get(route('superadmin.activity.index', ['organization' => $otherOrg->id]))->assertOk()->assertDontSee('Created student New Person');
     }
 
+    public function test_grading_is_logged_with_the_marks(): void
+    {
+        $course = $this->makeCourse();
+        $lesson = $this->makeLesson($course, ['content_type' => 'assignment', 'is_published' => true]);
+        $assignment = \App\Models\Assignment::create(['course_id' => $course->id, 'lesson_id' => $lesson->id, 'title' => 'Essay', 'submission_type' => 'text', 'max_marks' => 10, 'is_published' => true]);
+        $submission = \App\Models\AssignmentSubmission::create(['assignment_id' => $assignment->id, 'user_id' => $this->student->id, 'status' => 'submitted', 'submitted_at' => now(), 'text_answer' => 'My essay']);
+
+        $this->actingAs($this->teacher)->put(route('admin.assignments.submissions.grade', $submission), ['action' => 'grade', 'marks' => 7.5, 'feedback' => 'Good'])->assertSessionHasNoErrors();
+        $this->assertStringEndsWith('"Essay": 7.5 / 10', ActivityLog::where('action', 'grading.assignment')->value('description'));
+    }
+
     public function test_old_entries_are_pruned(): void
     {
         \App\Support\ActivityLog::record('auth.login', $this->teacher, 'old', user: $this->teacher);
@@ -358,10 +369,10 @@ class SecurityPhase14Test extends TestCase
         $this->assertSame(['new'], ActivityLog::pluck('description')->all());
         $this->artisan('lms:prune-activity --days=5')->expectsOutputToContain('older than 30 days')->assertSuccessful(); // minimum 30
 
-        // Retention is set in System Settings → General.
+        // Retention is set in System Settings → Security & privacy.
         $super = $this->makeUser('super_admin');
-        $this->actingAs($super)->put(route('superadmin.settings.update', 'general'), ['activity_log_days' => 10])->assertSessionHasErrors('activity_log_days');
-        $this->actingAs($super)->put(route('superadmin.settings.update', 'general'), ['activity_log_days' => 90])->assertSessionHasNoErrors();
+        $this->actingAs($super)->put(route('superadmin.settings.update', 'security'), ['activity_log_days' => 10])->assertSessionHasErrors('activity_log_days');
+        $this->actingAs($super)->put(route('superadmin.settings.update', 'security'), ['activity_log_days' => 90])->assertSessionHasNoErrors();
         $this->artisan('lms:prune-activity')->expectsOutputToContain('older than 90 days')->assertSuccessful();
         $this->actingAs($this->admin)->get(route('admin.activity.index'))->assertSee('Kept for 90 days');
     }
